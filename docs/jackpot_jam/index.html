@@ -121,6 +121,19 @@
   #press.disabled { filter: grayscale(1) brightness(.6); pointer-events: none; }
 
   /* Win splash */
+  /* ---------- Loading screen ----------
+     Plain HTML/CSS so it shows the moment the page opens. Sized from the screen (vw/vh). */
+  #loader {
+    position: fixed; inset: 0; z-index: 100; background: #0b0418;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh;
+    transition: opacity .5s;
+  }
+  #loader.done { opacity: 0; pointer-events: none; }
+  #loaderLogo { width: min(80vw, 45vh); height: auto; }
+  #loaderBar  { width: min(60vw, 34vh); height: 1.2vh; border-radius: 1vh; background: #2a1d40; overflow: hidden; }
+  #loaderFill { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff2bd6, #2de2e6); transition: width .2s; }
+  #loaderText { color: #fff; font: bold min(3.5vw, 2vh) sans-serif; letter-spacing: .15em; opacity: .85; }
+
   #splash {
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
     background: rgba(0,0,0,.6); opacity: 0; pointer-events: none; transition: opacity .3s;
@@ -159,6 +172,11 @@
 </style>
 </head>
 <body>
+<div id="loader">
+  <img id="loaderLogo" src="img/logo.webp" alt="">
+  <div id="loaderBar"><div id="loaderFill"></div></div>
+  <div id="loaderText">LOADING...</div>
+</div>
 <div id="stage">
   <div id="bg"></div>
   <div id="logo" class="img"></div>
@@ -233,7 +251,7 @@ const machine = document.getElementById('machine');
 const pressBtn = document.getElementById('press');
 const splash = document.getElementById('splash');
 const splashImg = document.getElementById('splashImg');
-let busy = false;
+let busy = true; // locked until the loading screen finishes
 
 function applyImage(el, src, label) {
   if (src) {
@@ -435,6 +453,45 @@ function closeSplash() {
   busy = false;
   pressBtn.classList.remove('disabled');
 }
+
+/* ---------- Loading screen ---------- */
+const LOAD_TIMEOUT = 15000; // ms: open the game anyway after this, even if something is still loading
+
+function preloadAll() {
+  const images = [ASSETS.background, ASSETS.logo, ASSETS.button,
+                  ...Object.values(ASSETS.symbols), ...Object.values(ASSETS.splash)].filter(Boolean);
+  const sounds = Object.values(ASSETS.sounds).filter(Boolean);
+  const total = images.length + sounds.length;
+  const fill = document.getElementById('loaderFill');
+  let count = 0, finished = false;
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+    fill.style.width = '100%';
+    document.getElementById('loader').classList.add('done');
+    busy = false; // SPIN unlocked
+  }
+  // each file counts as done when it loads OR fails, so one bad file can't block the game
+  function done() {
+    count++;
+    fill.style.width = (count / total * 100) + '%';
+    if (count >= total) setTimeout(finish, 250); // brief pause so the full bar is seen
+  }
+
+  images.forEach(src => {
+    const im = new Image();
+    im.onload = () => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(done); // fully prepared, no pop-in
+    im.onerror = done;
+    im.src = src;
+  });
+  // fetch sounds into the browser cache; the game's audio players then start instantly
+  sounds.forEach(src => { fetch(src).then(r => r.blob()).catch(() => {}).then(done); });
+
+  if (total === 0) finish();
+  setTimeout(finish, LOAD_TIMEOUT);
+}
+preloadAll();
 
 /* ---------- Init ---------- */
 applyImage(document.getElementById('bg'), ASSETS.background, 'BACKGROUND');
