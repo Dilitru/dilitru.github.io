@@ -3,7 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Slot Machine</title>
+<title>Jackpot Jam</title>
+<!-- Home-screen app: opens fullscreen with no browser bars when launched from its icon -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0418">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" href="img/icon_192.png">
+<link rel="apple-touch-icon" href="img/icon_192.png">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
@@ -121,6 +129,19 @@
   #press.disabled { filter: grayscale(1) brightness(.6); pointer-events: none; }
 
   /* Win splash */
+  /* Small fullscreen toggle, bottom-right corner of the screen */
+  #fsBtn {
+    position: fixed; right: 1.5vh; bottom: 1.5vh; z-index: 50;
+    width: 4.5vh; height: 4.5vh; padding: 0.9vh;
+    border: none; border-radius: 1vh; background: rgba(0,0,0,.35);
+    opacity: .6; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  #fsBtn:active { opacity: 1; }
+  #fsBtn svg { width: 100%; height: 100%; display: block; }
+  #fsBtn .exit { display: none; }
+  #fsBtn.on .enter { display: none; }
+  #fsBtn.on .exit { display: block; }
+
   /* ---------- Loading screen ----------
      Plain HTML/CSS so it shows the moment the page opens. Sized from the screen (vw/vh). */
   #loader {
@@ -177,6 +198,10 @@
   <div id="loaderBar"><div id="loaderFill"></div></div>
   <div id="loaderText">LOADING...</div>
 </div>
+<button id="fsBtn" aria-label="Fullscreen">
+  <svg class="enter" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>
+  <svg class="exit"  viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"/></svg>
+</button>
 <div id="stage">
   <div id="bg"></div>
   <div id="logo" class="img"></div>
@@ -452,6 +477,24 @@ function closeSplash() {
   stopSparkles();
   busy = false;
   pressBtn.classList.remove('disabled');
+}
+
+/* ---------- Fullscreen button ---------- */
+{
+  const btn = document.getElementById('fsBtn');
+  const root = document.documentElement;
+  const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const canFull = root.requestFullscreen || root.webkitRequestFullscreen;
+  if (!canFull) btn.style.display = 'none'; // e.g. iPhone Safari has no fullscreen for pages
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+  });
+  btn.addEventListener('pointerdown', e => e.stopPropagation()); // don't close the prize screen
+  const sync = () => btn.classList.toggle('on', isFull());
+  document.addEventListener('fullscreenchange', sync);
+  document.addEventListener('webkitfullscreenchange', sync);
 }
 
 /* ---------- Loading screen ---------- */
