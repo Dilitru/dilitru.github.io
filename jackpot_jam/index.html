@@ -32,8 +32,6 @@
   #bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
   #bg.ph { background: linear-gradient(160deg, #2b1055, #7597de); border: none; }
 
-  #particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-
   #logo { position: absolute; left: 4cqw; right: 4cqw; top: 3cqh; height: 21cqh; }
 
   /* Reels: --row = reel width, so every symbol cell is a perfect square */
@@ -53,13 +51,6 @@
       inset 0 0 0 0.4cqw rgba(255,240,180,.5), /* bright rim */
       inset 0 0 1.5cqw rgba(90,60,10,.8);      /* darker edge */
   }
-  /* Registering the angle lets the browser animate it smoothly
-     (a plain custom property would just jump between values). */
-  @property --neon-angle { syntax: '<angle>'; inherits: true; initial-value: 225deg; }
-  #machine { animation: neonSweep 4s linear infinite; } /* all 3 rings inherit the same angle, so they stay in sync */
-  @keyframes neonSweep   { from { --neon-angle: 225deg; } to { --neon-angle: 585deg; } }
-  @keyframes neonBreathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
-
   /* ---------- Neon glow frame around the gold ----------
      .neon = holder (positioned + blurred), .ring = the masked outline inside it.
      Blur must sit on the holder: CSS applies filter BEFORE mask, so blurring the
@@ -73,19 +64,17 @@
     position: absolute; inset: 0;
     border-radius: calc(3cqw + var(--gap));          /* gold radius + gap keeps corners parallel */
     padding: var(--thick, 0.7cqw);                   /* line thickness */
-    /* colours wrap around the centre; rotating --neon-angle sweeps them around the frame.
-       Starts and ends on cyan so the loop has no seam. */
-    background: conic-gradient(from var(--neon-angle),
-      #2de2e6, #b8f7ff, #ffffff, #f3c2ff, #ff2bd6, #f3c2ff, #ffffff, #b8f7ff, #2de2e6);
+    /* static diagonal gradient: cyan top-right, white middle, pink bottom-left */
+    background: linear-gradient(225deg, #2de2e6 0%, #b8f7ff 25%, #ffffff 45%, #f3c2ff 70%, #ff2bd6 100%);
     /* whole box minus the inside = ring (like a Subtract mask) */
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;                     /* Safari / iPhone */
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask-composite: exclude;
   }
-  .neon.wide  { filter: blur(4cqw);   --thick: 2cqw;   opacity: .85; mix-blend-mode: screen;   /* big soft halo */
-                animation: neonBreathe 2.4s ease-in-out infinite; }
-  .neon.soft  { filter: blur(1.2cqw); --thick: 1.2cqw; mix-blend-mode: screen; }               /* tight glow */
+  /* static, no blend modes: the browser renders the blur once and reuses it */
+  .neon.wide  { filter: blur(4cqw);   --thick: 2cqw;   opacity: .7; }  /* big soft halo */
+  .neon.soft  { filter: blur(1.2cqw); --thick: 1.2cqw; }               /* tight glow */
   /* .neon.sharp has no blur: the crisp tube on top */
 
   /* soft glossy streak across the gold */
@@ -106,24 +95,19 @@
     border-radius: inherit;
   }
 
-  /* Each cell is moved every frame by JS (translateY only, no filters) */
+  /* 3 fixed cells per reel: top, middle, bottom. They never move;
+     spinning just swaps which symbol class each cell has. */
   .cell {
     position: absolute; left: 0; right: 0;
     height: var(--row); top: calc(50% - var(--row) / 2);
-    will-change: transform;
   }
+  .cell.top { transform: translateY(-100%); }
+  .cell.bot { transform: translateY(100%); }
   .tile { position: absolute; inset: 0.6cqw; border-radius: 1.5cqw; }
-  .sym { position: absolute; inset: 1.5cqw; border-radius: 1.5cqw; }
+  .sym { position: absolute; inset: 1.5cqw; border-radius: 1.5cqw;
+         background-size: contain; background-position: center; background-repeat: no-repeat; }
   .sym.ph { border-color: rgba(0,0,0,.35); }
   .sym.ph::after { font-size: 7cqw; color: #fff; }
-
-  /* Fake motion blur: faded copies above/below, only visible while moving fast */
-  .ghost { opacity: 0; }
-  .g1 { transform: translateY(-12%); } .g2 { transform: translateY(12%); }
-  .g3 { transform: translateY(-24%); } .g4 { transform: translateY(24%); }
-  .reel.fast .main { opacity: .45; }
-  .reel.fast .g1, .reel.fast .g2 { opacity: .3; }
-  .reel.fast .g3, .reel.fast .g4 { opacity: .18; }
 
   /* Press button */
   #press {
@@ -132,14 +116,9 @@
     border-radius: 999px;
     cursor: pointer; transition: scale .08s, filter .2s;
     -webkit-tap-highlight-color: transparent;
-    animation: pulse 1.2s ease-in-out infinite; /* constant grow/shrink */
   }
-  @keyframes pulse {
-    0%, 100% { transform: scale(1); }
-    50%      { transform: scale(1.08); }
-  }
-  #press:active { scale: .92; } /* press squash, stacks on top of the pulse */
-  #press.disabled { filter: grayscale(1) brightness(.6); pointer-events: none; animation-play-state: paused; }
+  #press:active { scale: .92; } /* press squash */
+  #press.disabled { filter: grayscale(1) brightness(.6); pointer-events: none; }
 
   /* Win splash */
   #splash {
@@ -177,14 +156,11 @@
   @keyframes hintIn    { to { opacity: 1; } }
   @keyframes hintPulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 
-  /* Confetti layer, drawn over the splash, never blocks taps */
-  #confetti { position: absolute; inset: 0; z-index: 11; width: 100%; height: 100%; pointer-events: none; }
 </style>
 </head>
 <body>
 <div id="stage">
   <div id="bg"></div>
-  <canvas id="particles"></canvas>
   <div id="logo" class="img"></div>
   <div id="machine">
     <div class="neon wide"><div class="ring"></div></div>
@@ -196,7 +172,6 @@
   </div>
   <div id="press" class="img"></div>
   <div id="splash"><div id="splashImg" class="img"><div id="sparkles"></div></div><div id="continue">Press anywhere to continue</div></div>
-  <canvas id="confetti"></canvas>
 </div>
 
 <script>
@@ -236,7 +211,7 @@ const ASSETS = {
     premium: EMBEDDED.SPLASH_PREMIUM  // all match
   },
   sounds: {                  // put these files in an "sfx" folder next to this page
-    spin: 'sfx/spin.mp3',      // loops while the reels spin
+    spin: 'sfx/spin.mp3',      // plays once per spin
     minor: 'sfx/minor.mp3',
     mid: 'sfx/mid.mp3',
     premium: 'sfx/premium.mp3'
@@ -251,32 +226,8 @@ const SPIN_TIME = 3000;        // full-speed spin before first reel starts stopp
 const STOP_SPREAD = 1000;      // reels start stopping one by one over this time
 const SPLASH_DELAY = 400;      // pause after last reel lands
 
-/* Motion */
-const MAX_SPEED = 12;          // symbols per second at full speed
-const ACCEL_TIME = 0.25;       // seconds to reach full speed
-const BLUR_ABOVE = 5;          // speed (symbols/s) above which the motion blur shows
-const LAND_DISTANCE = 3;       // symbols travelled while slowing down
-const OVERSHOOT = 0.8;         // landing bounce (0 = none)
-
-/* Confetti per prize tier */
-const CONFETTI = {
-  minor:   { burst: 90,  rain: 2.5, rainRate: 60 },   // burst    = balls shot out at once
-  mid:     { burst: 160, rain: 2.5, rainRate: 60 },   // rain     = seconds of confetti falling from the top
-  premium: { burst: 260, rain: 2.5, rainRate: 120 }   // rainRate = confetti pieces per second
-};
-const CONFETTI_COLORS = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#ffffff', '#ff9f1c']; // paper rain
-const BALL_COLORS = ['#0c90d4', '#d43c34', '#e0bc00', '#749c1c', '#e48034'];                      // burst balls: blue, red, yellow, green, orange
-const BALL_SIZE = [0.018, 0.035]; // min/max ball radius, as a fraction of stage width
-
-/* Glowy background particles */
-const PARTICLES = {
-  count: 45,                 // how many on screen
-  size: [0.15, 0.55],        // min/max core radius, % of stage width (glow extends ~4x)
-  speed: [2, 7],             // upward drift, % of stage height per second
-  sway: 1.5,                 // side-to-side wobble, % of stage width
-  core: '#ffffff',
-  glow: '#b44dff'            // bright violet
-};
+/* Spin look */
+const SWAP_EVERY = 70;         // ms between random symbol changes while spinning (lower = faster flicker)
 
 /* Idle sparkles on the medal */
 const SPARKLE = {
@@ -319,7 +270,7 @@ function makeAudio(src, loop) {
   return a;
 }
 const sfx = {
-  spin: makeAudio(ASSETS.sounds.spin, true),
+  spin: makeAudio(ASSETS.sounds.spin, false), // false = play once, no loop
   minor: makeAudio(ASSETS.sounds.minor, false),
   mid: makeAudio(ASSETS.sounds.mid, false),
   premium: makeAudio(ASSETS.sounds.premium, false)
@@ -329,20 +280,6 @@ function stop(a) { if (!a) return; a.pause(); a.currentTime = 0; }
 
 const rand = arr => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = arr => arr.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
-
-/* One symbol layer (main or ghost) */
-function symLayer(sym, cls) {
-  const i = SYMBOLS.indexOf(sym);
-  const src = ASSETS.symbols[sym];
-  if (src) return `<div class="sym img ${cls}" style="background-image:url('${src}')"></div>`;
-  return `<div class="sym ph ${cls}" data-label="${sym}" style="background-color:${PH_COLORS[i % PH_COLORS.length]}"></div>`;
-}
-function cellContent(sym) {
-  const bg = ASSETS.symbolBg[sym];
-  return (bg ? `<div class="tile" style="background:${bg}"></div>` : '') + symLayer(sym, 'ghost g3') + symLayer(sym, 'ghost g4') +
-         symLayer(sym, 'ghost g1') + symLayer(sym, 'ghost g2') +
-         symLayer(sym, 'main');
-}
 
 /* ---------- Result logic (decided on press) ---------- */
 function pickOutcome() {
@@ -373,202 +310,64 @@ function pickEdgeRows(mid) {
   return { top, bot };
 }
 
-/* ---------- Reels ----------
-   Each reel is an endless virtual strip. `pos` = which strip index sits on the
-   middle row (fractional while moving). Higher indices are above, so increasing
-   pos makes symbols travel downward. Only 5 DOM cells exist per reel; they are
-   re-used and moved with translateY every frame, so there is never a loop reset. */
-const CELLS = 5;
+/* ---------- Symbol styles ----------
+   Each symbol gets its own CSS class (.s-A, .s-C ...) holding its image and tile colour.
+   Swapping a symbol = swapping one class name, which is very cheap. Setting the huge
+   embedded image text directly on every swap would be slow. */
+{
+  let css = '';
+  SYMBOLS.forEach((sym, i) => {
+    const src = ASSETS.symbols[sym];
+    const bg = ASSETS.symbolBg[sym] || 'transparent';
+    css += `.s-${sym} .tile{background:${bg}}`;
+    css += src
+      ? `.s-${sym} .sym{background-image:url("${src}")}`
+      : `.s-${sym} .sym{background-color:${PH_COLORS[i % PH_COLORS.length]};border:0.4cqw dashed rgba(0,0,0,.35)}` +
+        `.s-${sym} .sym::after{content:"${sym}";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:bold 7cqw sans-serif;color:#fff}`;
+  });
+  const tag = document.createElement('style');
+  tag.textContent = css;
+  document.head.appendChild(tag);
+
+  // decode every symbol image up front so the first spin doesn't stutter
+  SYMBOLS.forEach(sym => {
+    const src = ASSETS.symbols[sym];
+    if (src) { const im = new Image(); im.src = src; if (im.decode) im.decode().catch(() => {}); }
+  });
+}
+
+/* ---------- Reels ---------- */
 const reels = [...document.querySelectorAll('.reel')].map(el => {
-  const cells = [];
-  for (let k = 0; k < CELLS; k++) {
+  const cells = {};
+  ['top', 'mid', 'bot'].forEach(pos => {
     const c = document.createElement('div');
-    c.className = 'cell';
+    c.innerHTML = '<div class="tile"></div><div class="sym"></div>';
     el.appendChild(c);
-    cells.push({ el: c, idx: null });
-  }
-  return { el, cells, seq: shuffle(SYMBOLS), overrides: new Map(), pos: 0, vel: 0, mode: 'idle', fast: false };
+    cells[pos] = { el: c, pos, sym: null };
+  });
+  return { el, cells, spinning: false };
 });
 
-let rowPx = 0;
-function measure() {
-  const visible = parseFloat(getComputedStyle(machine).getPropertyValue('--visible')) || 2.2;
-  rowPx = reels[0].el.clientHeight / visible;
+function setCell(cell, sym) {
+  if (cell.sym === sym) return;
+  cell.sym = sym;
+  cell.el.className = `cell ${cell.pos} s-${sym}`;
+}
+function setReel(reel, top, mid, bot) {
+  setCell(reel.cells.top, top);
+  setCell(reel.cells.mid, mid);
+  setCell(reel.cells.bot, bot);
 }
 
-function symAt(reel, i) {
-  if (reel.overrides.has(i)) return reel.overrides.get(i);
-  const L = reel.seq.length;
-  return reel.seq[((i % L) + L) % L];
-}
-
-function render(reel) {
-  const base = Math.round(reel.pos);
-  for (let j = -2; j <= 2; j++) {
-    const i = base + j;
-    const cell = reel.cells[((i % CELLS) + CELLS) % CELLS];
-    if (cell.idx !== i) {
-      cell.idx = i;
-      cell.el.innerHTML = cellContent(symAt(reel, i));
-    }
-    const y = (reel.pos - i) * rowPx;
-    cell.el.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
-  }
-  const fast = Math.abs(reel.vel) > BLUR_ABOVE;
-  if (fast !== reel.fast) { reel.fast = fast; reel.el.classList.toggle('fast', fast); }
-}
-
-function easeOutBack(u, s) { const t = u - 1; return 1 + (s + 1) * t * t * t + s * t * t; }
-
-function startReel(reel) {
-  // forget old landing symbols that are already far behind
-  for (const k of reel.overrides.keys()) if (k < Math.floor(reel.pos) - 3) reel.overrides.delete(k);
-  reel.mode = 'accel';
-}
-
-function stopReel(reel, mid, top, bot, onLand) {
-  const T = Math.ceil(reel.pos) + LAND_DISTANCE;   // target index (off-screen right now)
-  reel.overrides.set(T, mid);
-  reel.overrides.set(T + 1, top);
-  reel.overrides.set(T - 1, bot);
-  const dist = T - reel.pos;
-  reel.stopFrom = reel.pos;
-  reel.stopDist = dist;
-  // duration chosen so the slowdown starts at the current speed (no jerk)
-  reel.stopDur = (OVERSHOOT + 3) * dist / Math.max(reel.vel, 1);
-  reel.stopT = 0;
-  reel.onLand = onLand;
-  reel.mode = 'stop';
-}
-
-function update(reel, dt) {
-  const prev = reel.pos;
-  if (reel.mode === 'accel') {
-    reel.vel = Math.min(MAX_SPEED, reel.vel + MAX_SPEED * dt / ACCEL_TIME);
-    if (reel.vel >= MAX_SPEED) reel.mode = 'spin';
-    reel.pos += reel.vel * dt;
-  } else if (reel.mode === 'spin') {
-    reel.pos += reel.vel * dt;
-  } else if (reel.mode === 'stop') {
-    reel.stopT += dt;
-    const u = Math.min(1, reel.stopT / reel.stopDur);
-    reel.pos = reel.stopFrom + reel.stopDist * easeOutBack(u, OVERSHOOT);
-    reel.vel = dt > 0 ? (reel.pos - prev) / dt : 0;
-    if (u >= 1) {
-      reel.pos = Math.round(reel.pos);
-      reel.vel = 0;
-      reel.mode = 'idle';
-      if (reel.onLand) { const f = reel.onLand; reel.onLand = null; f(); }
-    }
-  }
-}
-
-let last = performance.now();
-function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); // clamp if tab was hidden
-  last = now;
-  reels.forEach(r => { update(r, dt); render(r); });
-  updateConfetti(dt);
-  updateParticles(dt, now / 1000);
-  requestAnimationFrame(frame);
-}
-
-/* ---------- Confetti ---------- */
-const cCanvas = document.getElementById('confetti');
-const cCtx = cCanvas.getContext('2d');
-let confetti = [];
-let rainLeft = 0;
-let rainRate = 0;
-let cW = 0, cH = 0;
-
-function sizeConfetti() {
-  const dpr = window.devicePixelRatio || 1;
-  cW = cCanvas.clientWidth; cH = cCanvas.clientHeight;
-  cCanvas.width = cW * dpr; cCanvas.height = cH * dpr;
-  cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-
-function makePiece(x, y, vx, vy) {
-  const s = cW * (0.012 + Math.random() * 0.012); // size relative to stage width
-  return {
-    x, y, vx, vy,
-    w: s, h: s * (0.4 + Math.random() * 0.5),
-    rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 12,
-    flip: Math.random() * Math.PI * 2, vf: 6 + Math.random() * 8, // 3D-ish flutter
-    color: rand(CONFETTI_COLORS)
-  };
-}
-
-function makeBall(x, y, vx, vy) {
-  return {
-    ball: true, x, y, vx, vy,
-    r: cW * (BALL_SIZE[0] + Math.random() * (BALL_SIZE[1] - BALL_SIZE[0])),
-    color: rand(BALL_COLORS)
-  };
-}
-
-function burstConfetti(count) {
-  // shoot coloured balls from the centre of the splash, up and outward
-  const cx = cW / 2, cy = cH * 0.5;
-  for (let i = 0; i < count; i++) {
-    const ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.3;
-    const spd = cH * (0.6 + Math.random() * 0.9);
-    confetti.push(makeBall(cx, cy, Math.cos(ang) * spd, Math.sin(ang) * spd));
-  }
-}
-
-function drawBall(p) {
-  cCtx.fillStyle = p.color;
-  cCtx.beginPath(); cCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); cCtx.fill();
-  // small glossy highlight
-  cCtx.fillStyle = 'rgba(255,255,255,.35)';
-  cCtx.beginPath(); cCtx.arc(p.x - p.r * 0.35, p.y - p.r * 0.35, p.r * 0.3, 0, Math.PI * 2); cCtx.fill();
-}
-
-function startConfetti(tier) {
-  const cfg = CONFETTI[tier];
-  burstConfetti(cfg.burst);
-  rainLeft = cfg.rain;
-  rainRate = cfg.rainRate;
-}
-
-function clearConfetti() { confetti = []; rainLeft = 0; cCtx.clearRect(0, 0, cW, cH); }
-
-function updateConfetti(dt) {
-  if (rainLeft > 0) {
-    rainLeft -= dt;
-    const want = rainRate * dt; // pieces this frame (can be fractional)
-    const n = Math.floor(want) + (Math.random() < want % 1 ? 1 : 0);
-    for (let i = 0; i < n; i++) {
-      confetti.push(makePiece(Math.random() * cW, -20, (Math.random() - 0.5) * cW * 0.2, cH * (0.1 + Math.random() * 0.2)));
-    }
-  }
-  if (!confetti.length) return;
-  const g = cH * 1.1, drag = Math.pow(0.35, dt); // gravity + air drag
-  cCtx.clearRect(0, 0, cW, cH);
-  confetti = confetti.filter(p => p.y < cH + 40);
-  for (const p of confetti) {
-    if (p.ball) {
-      // balls are heavier: less drag, no flutter
-      const bd = Math.pow(0.6, dt);
-      p.vx *= bd; p.vy = p.vy * bd + g * 1.3 * dt;
-      p.x += p.vx * dt; p.y += p.vy * dt;
-      drawBall(p);
-      continue;
-    }
-    p.vx *= drag; p.vy = p.vy * drag + g * dt;
-    p.x += p.vx * dt + Math.sin(p.flip) * cW * 0.002;
-    p.y += p.vy * dt;
-    p.rot += p.vr * dt; p.flip += p.vf * dt;
-    cCtx.save();
-    cCtx.translate(p.x, p.y);
-    cCtx.rotate(p.rot);
-    cCtx.scale(1, Math.cos(p.flip)); // flipping paper look
-    cCtx.fillStyle = p.color;
-    cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-    cCtx.restore();
-  }
-  if (!confetti.length) cCtx.clearRect(0, 0, cW, cH);
+/* While spinning: every SWAP_EVERY ms, give each cell a new random symbol */
+let swapTimer = null;
+function swapTick() {
+  reels.forEach(reel => {
+    if (!reel.spinning) return;
+    Object.values(reel.cells).forEach(cell => {
+      setCell(cell, rand(SYMBOLS.filter(s => s !== cell.sym)));
+    });
+  });
 }
 
 /* ---------- Game flow ---------- */
@@ -582,75 +381,21 @@ function spin() {
   const { top, bot } = pickEdgeRows(result);
 
   play(sfx.spin);
-  reels.forEach(startReel);
+  reels.forEach(r => r.spinning = true);
+  clearInterval(swapTimer);
+  swapTimer = setInterval(swapTick, SWAP_EVERY);
 
-  let landed = 0;
   const step = STOP_SPREAD / (reels.length - 1);
   reels.forEach((reel, i) => {
-    setTimeout(() => stopReel(reel, result[i], top[i], bot[i], () => {
-      landed++;
-      if (landed === reels.length) {
-        stop(sfx.spin);
+    setTimeout(() => {
+      reel.spinning = false;                  // sudden stop on the final symbols
+      setReel(reel, top[i], result[i], bot[i]);
+      if (i === reels.length - 1) {
+        clearInterval(swapTimer);
         setTimeout(() => showSplash(outcome), SPLASH_DELAY);
       }
-    }), SPIN_TIME + step * i);
+    }, SPIN_TIME + step * i);
   });
-}
-
-/* ---------- Background particles ---------- */
-const pCanvas = document.getElementById('particles');
-const pCtx = pCanvas.getContext('2d');
-let pW = 0, pH = 0, particles = [];
-
-// draw one glowing dot once, then stamp copies of it (much faster than a gradient per particle)
-const sprite = document.createElement('canvas');
-sprite.width = sprite.height = 128;
-{
-  const g = sprite.getContext('2d');
-  const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  grd.addColorStop(0,    PARTICLES.core);
-  grd.addColorStop(0.12, PARTICLES.core);
-  grd.addColorStop(0.25, PARTICLES.glow);
-  grd.addColorStop(0.55, PARTICLES.glow + '55');
-  grd.addColorStop(1,    PARTICLES.glow + '00');
-  g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
-}
-
-function sizeParticles() {
-  const dpr = window.devicePixelRatio || 1;
-  pW = pCanvas.clientWidth; pH = pCanvas.clientHeight;
-  pCanvas.width = pW * dpr; pCanvas.height = pH * dpr;
-  pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-function newParticle(anywhere) {
-  return {
-    x: Math.random() * pW,
-    y: anywhere ? Math.random() * pH : pH + 30,
-    r: pW * between(...PARTICLES.size) / 100,
-    vy: pH * between(...PARTICLES.speed) / 100,
-    phase: Math.random() * Math.PI * 2,
-    wob: 0.5 + Math.random(),        // wobble speed
-    tw: 1 + Math.random() * 2        // twinkle speed
-  };
-}
-function initParticles() {
-  particles = [];
-  for (let i = 0; i < PARTICLES.count; i++) particles.push(newParticle(true));
-}
-function updateParticles(dt, t) {
-  pCtx.clearRect(0, 0, pW, pH);
-  pCtx.globalCompositeOperation = 'lighter'; // overlapping glows add up like light
-  for (let i = 0; i < particles.length; i++) {
-    const p = particles[i];
-    p.y -= p.vy * dt;
-    if (p.y < -30) { particles[i] = newParticle(false); continue; }
-    const x = p.x + Math.sin(t * p.wob + p.phase) * pW * PARTICLES.sway / 100;
-    pCtx.globalAlpha = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * p.tw + p.phase)); // twinkle
-    const d = p.r * 8; // full glow diameter
-    pCtx.drawImage(sprite, x - d / 2, p.y - d / 2, d, d);
-  }
-  pCtx.globalAlpha = 1;
-  pCtx.globalCompositeOperation = 'source-over';
 }
 
 /* ---------- Medal sparkles ---------- */
@@ -695,7 +440,6 @@ function showSplash(outcome) {
   applyImage(splashImg, ASSETS.splash[tier], labels[tier]);
   play(sfx[tier]);
   splash.classList.add('show');
-  startConfetti(tier);
   startSparkles();
 }
 
@@ -703,7 +447,6 @@ function closeSplash() {
   if (!splash.classList.contains('show')) return;
   splash.classList.remove('show');
   ['minor', 'mid', 'premium'].forEach(k => stop(sfx[k]));
-  clearConfetti();
   stopSparkles();
   busy = false;
   pressBtn.classList.remove('disabled');
@@ -717,18 +460,8 @@ applyImage(pressBtn, ASSETS.button, 'PRESS BUTTON');
 {
   const startMid = shuffle(SYMBOLS).slice(0, 3);
   const { top, bot } = pickEdgeRows(startMid);
-  reels.forEach((reel, i) => {
-    reel.overrides.set(0, startMid[i]);
-    reel.overrides.set(1, top[i]);
-    reel.overrides.set(-1, bot[i]);
-  });
+  reels.forEach((reel, i) => setReel(reel, top[i], startMid[i], bot[i]));
 }
-measure();
-sizeConfetti();
-sizeParticles();
-initParticles();
-window.addEventListener('resize', () => { measure(); sizeConfetti(); sizeParticles(); });
-requestAnimationFrame(frame);
 
 pressBtn.addEventListener('pointerdown', spin);
 splash.addEventListener('pointerdown', closeSplash);
