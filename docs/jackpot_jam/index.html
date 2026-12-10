@@ -13,6 +13,13 @@
 <link rel="icon" href="img/icon_192.png">
 <link rel="apple-touch-icon" href="img/icon_192.png">
 <style>
+  /* Stage units (work in old browsers, unlike cqw/cqh):
+     --cw = 1% of the stage width, --ch = 1% of the stage height.
+     The stage is the largest 9:16 box that fits the screen. */
+  :root { --cw: 0.5625vh; --ch: 1vh; }                       /* screen wider than 9:16: height decides */
+  @media (max-aspect-ratio: 9/16) {
+    :root { --cw: 1vw; --ch: 1.77778vw; }                     /* screen narrower than 9:16: width decides */
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
   body { display: flex; align-items: center; justify-content: center; font-family: sans-serif; user-select: none; -webkit-user-select: none; }
@@ -20,58 +27,57 @@
   /* Portrait 9:16 stage, scales to fit any screen */
   #stage {
     position: relative;
-    height: min(100vh, calc(100vw * 16 / 9));
-    aspect-ratio: 9 / 16;
-    container-type: size;
+    width: calc(100 * var(--cw));
+    height: calc(100 * var(--ch));
     overflow: hidden;
   }
 
   /* Placeholder look (only shows when an asset path is empty) */
-  .ph { border: 0.4cqw dashed rgba(255,255,255,.6); background-color: rgba(255,255,255,.08); }
+  .ph { border: calc(0.4 * var(--cw)) dashed rgba(255,255,255,.6); background-color: rgba(255,255,255,.08); }
   .ph::after {
     content: attr(data-label);
-    position: absolute; inset: 0;
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0;
     display: flex; align-items: center; justify-content: center; text-align: center;
-    color: rgba(255,255,255,.8); font-size: 3.2cqw; font-weight: bold; letter-spacing: .1em;
+    color: rgba(255,255,255,.8); font-size: calc(3.2 * var(--cw)); font-weight: bold; letter-spacing: .1em;
     pointer-events: none;
   }
   .img { background-size: contain; background-position: center; background-repeat: no-repeat; }
 
-  #bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
+  #bg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background-size: cover; background-position: center; }
   #bg.ph { background: linear-gradient(160deg, #2b1055, #7597de); border: none; }
 
-  #logo { position: absolute; left: 4cqw; right: 4cqw; top: 3cqh; height: 21cqh; }
+  #logo { position: absolute; left: calc(4 * var(--cw)); right: calc(4 * var(--cw)); top: calc(3 * var(--ch)); height: calc(21 * var(--ch)); }
 
   /* Reels: --row = reel width, so every symbol cell is a perfect square */
   #machine {
-    --row: calc((100cqw - 12cqw - 6cqw - 6cqw) / 3); /* stage - side margins - padding - gaps */
+    --row: calc((calc(100 * var(--cw)) - calc(12 * var(--cw)) - calc(6 * var(--cw)) - calc(6 * var(--cw))) / 3); /* stage - side margins - padding - gaps */
     --visible: 2.2; /* rows visible in the window: 1 full middle + partial top/bottom */
-    position: absolute; left: 6cqw; right: 6cqw; top: 29cqh;
-    height: calc(var(--row) * var(--visible) + 6cqw);
-    display: flex; gap: 3cqw; padding: 3cqw;
-    border-radius: 3cqw;
+    position: absolute; left: calc(6 * var(--cw)); right: calc(6 * var(--cw)); top: calc(29 * var(--ch));
+    height: calc(var(--row) * var(--visible) + calc(6 * var(--cw)));
+    display: flex; padding: calc(3 * var(--cw));
+    border-radius: calc(3 * var(--cw));
     /* gold frame: curved metal shading top-to-bottom, like a drum */
     background: linear-gradient(180deg,
       #6b4a0e 0%, #c9962c 8%, #ffe9a3 22%, #e0ad3e 40%,
       #b07c1c 55%, #e8bb52 75%, #fff0b8 88%, #8a5f12 100%);
     box-shadow:
-      0 1.5cqw 4cqw rgba(0,0,0,.6),          /* drop shadow */
-      inset 0 0 0 0.4cqw rgba(255,240,180,.5), /* bright rim */
-      inset 0 0 1.5cqw rgba(90,60,10,.8);      /* darker edge */
+      0 calc(1.5 * var(--cw)) calc(4 * var(--cw)) rgba(0,0,0,.6),          /* drop shadow */
+      inset 0 0 0 calc(0.4 * var(--cw)) rgba(255,240,180,.5), /* bright rim */
+      inset 0 0 calc(1.5 * var(--cw)) rgba(90,60,10,.8);      /* darker edge */
   }
   /* ---------- Neon glow frame around the gold ----------
      .neon = holder (positioned + blurred), .ring = the masked outline inside it.
      Blur must sit on the holder: CSS applies filter BEFORE mask, so blurring the
      ring itself would get its soft edges cut off by its own mask. */
   .neon {
-    --gap: 3cqw;                                     /* distance from the gold frame */
-    position: absolute; inset: calc(var(--gap) * -1);
+    --gap: calc(3 * var(--cw));                                     /* distance from the gold frame */
+    position: absolute; top: calc(var(--gap) * -1); right: calc(var(--gap) * -1); bottom: calc(var(--gap) * -1); left: calc(var(--gap) * -1);
     pointer-events: none;
   }
   .neon .ring {
-    position: absolute; inset: 0;
-    border-radius: calc(3cqw + var(--gap));          /* gold radius + gap keeps corners parallel */
-    padding: var(--thick, 0.7cqw);                   /* line thickness */
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+    border-radius: calc(calc(3 * var(--cw)) + var(--gap));          /* gold radius + gap keeps corners parallel */
+    padding: var(--thick, calc(0.7 * var(--cw)));                   /* line thickness */
     /* static diagonal gradient: cyan top-right, white middle, pink bottom-left */
     background: linear-gradient(225deg, #2de2e6 0%, #b8f7ff 25%, #ffffff 45%, #f3c2ff 70%, #ff2bd6 100%);
     /* whole box minus the inside = ring (like a Subtract mask) */
@@ -81,25 +87,26 @@
     mask-composite: exclude;
   }
   /* static, no blend modes: the browser renders the blur once and reuses it */
-  .neon.wide  { filter: blur(4cqw);   --thick: 2cqw;   opacity: .7; }  /* big soft halo */
-  .neon.soft  { filter: blur(1.2cqw); --thick: 1.2cqw; }               /* tight glow */
+  .neon.wide  { filter: blur(calc(4 * var(--cw)));   --thick: calc(2 * var(--cw));   opacity: .7; }  /* big soft halo */
+  .neon.soft  { filter: blur(calc(1.2 * var(--cw))); --thick: calc(1.2 * var(--cw)); }               /* tight glow */
   /* .neon.sharp has no blur: the crisp tube on top */
 
   /* soft glossy streak across the gold */
   #machine::before {
-    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; pointer-events: none;
     background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.25) 45%, transparent 55%);
   }
+  .reel + .reel { margin-left: calc(3 * var(--cw)); } /* space between reels */
   .reel {
     position: relative; flex: 1; height: calc(var(--row) * var(--visible));
-    overflow: hidden; border-radius: 2cqw; background: #050505;
+    overflow: hidden; border-radius: calc(2 * var(--cw)); background: #050505;
   }
   /* darken the partial top/bottom rows so the middle row reads as the payline */
   .reel::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+    content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; z-index: 2;
     background: linear-gradient(#000a, #0000 27%, #0000 73%, #000a);
     /* recessed look where the reel sits inside the gold */
-    box-shadow: inset 0 0 1.2cqw rgba(0,0,0,.9), inset 0 0 0 0.3cqw rgba(60,40,5,.9);
+    box-shadow: inset 0 0 calc(1.2 * var(--cw)) rgba(0,0,0,.9), inset 0 0 0 calc(0.3 * var(--cw)) rgba(60,40,5,.9);
     border-radius: inherit;
   }
 
@@ -111,21 +118,21 @@
   }
   .cell.top { transform: translateY(-100%); }
   .cell.bot { transform: translateY(100%); }
-  .tile { position: absolute; inset: 0.6cqw; border-radius: 1.5cqw; }
-  .sym { position: absolute; inset: 1.5cqw; border-radius: 1.5cqw;
+  .tile { position: absolute; top: calc(0.6 * var(--cw)); right: calc(0.6 * var(--cw)); bottom: calc(0.6 * var(--cw)); left: calc(0.6 * var(--cw)); border-radius: calc(1.5 * var(--cw)); }
+  .sym { position: absolute; top: calc(1.5 * var(--cw)); right: calc(1.5 * var(--cw)); bottom: calc(1.5 * var(--cw)); left: calc(1.5 * var(--cw)); border-radius: calc(1.5 * var(--cw));
          background-size: contain; background-position: center; background-repeat: no-repeat; }
   .sym.ph { border-color: rgba(0,0,0,.35); }
-  .sym.ph::after { font-size: 7cqw; color: #fff; }
+  .sym.ph::after { font-size: calc(7 * var(--cw)); color: #fff; }
 
   /* Press button */
   #press {
-    position: absolute; left: 50%; bottom: 8cqh; translate: -50% 0;
-    width: 70cqw; aspect-ratio: 513 / 183; /* matches the SPIN image */
+    position: absolute; left: 50%; bottom: calc(8 * var(--ch)); transform: translateX(-50%);
+    width: calc(70 * var(--cw)); height: calc(24.971 * var(--cw)); /* 70 x 183/513: matches the SPIN image */
     border-radius: 999px;
-    cursor: pointer; transition: scale .08s, filter .2s;
+    cursor: pointer; transition: transform .08s, filter .2s;
     -webkit-tap-highlight-color: transparent;
   }
-  #press:active { scale: .92; } /* press squash */
+  #press:active { transform: translateX(-50%) scale(.92); } /* press squash */
   #press.disabled { filter: grayscale(1) brightness(.6); pointer-events: none; }
 
   /* Win splash */
@@ -145,31 +152,32 @@
   /* ---------- Loading screen ----------
      Plain HTML/CSS so it shows the moment the page opens. Sized from the screen (vw/vh). */
   #loader {
-    position: fixed; inset: 0; z-index: 100; background: #0b0418;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh;
+    position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 100; background: #0b0418;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
     transition: opacity .5s;
   }
   #loader.done { opacity: 0; pointer-events: none; }
-  #loaderLogo { width: min(80vw, 45vh); height: auto; }
-  #loaderBar  { width: min(60vw, 34vh); height: 1.2vh; border-radius: 1vh; background: #2a1d40; overflow: hidden; }
+  #loaderLogo { width: 80vw; width: min(80vw, 45vh); height: auto; }
+  #loaderBar  { margin: 3vh 0; }
+  #loaderBar  { width: 60vw; width: min(60vw, 34vh); height: 1.2vh; border-radius: 1vh; background: #2a1d40; overflow: hidden; }
   #loaderFill { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff2bd6, #2de2e6); transition: width .2s; }
-  #loaderText { color: #fff; font: bold min(3.5vw, 2vh) sans-serif; letter-spacing: .15em; opacity: .85; }
+  #loaderText { color: #fff; font: bold 2vh sans-serif; font: bold min(3.5vw, 2vh) sans-serif; letter-spacing: .15em; opacity: .85; }
 
   #splash {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center;
     background: rgba(0,0,0,.6); opacity: 0; pointer-events: none; transition: opacity .3s;
     z-index: 10; /* above the reels' shading layer */
   }
   #splash.show { opacity: 1; pointer-events: auto; }
-  #splashImg { position: relative; width: 85cqw; height: 60cqh; transform: scale(.6); transition: transform .45s cubic-bezier(.2,1.6,.4,1); }
+  #splashImg { position: relative; width: calc(85 * var(--cw)); height: calc(60 * var(--ch)); transform: scale(.6); transition: transform .45s cubic-bezier(.2,1.6,.4,1); }
   #splash.show #splashImg { transform: scale(1); }
 
   /* idle sparkles on the medal */
-  #sparkles { position: absolute; inset: 0; pointer-events: none; }
+  #sparkles { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; }
   .sparkle {
     position: absolute; width: var(--s); height: var(--s);
     margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); /* centre on its point */
-    filter: drop-shadow(0 0 1cqw rgba(255,255,255,.9));
+    filter: drop-shadow(0 0 calc(1 * var(--cw)) rgba(255,255,255,.9));
     animation: twinkle var(--d) ease-in-out forwards;
   }
   .sparkle svg { width: 100%; height: 100%; display: block; }
@@ -181,9 +189,9 @@
 
   /* hint under the splash: fades in after a moment, then gently pulses */
   #continue {
-    position: absolute; left: 0; right: 0; bottom: 7cqh; text-align: center;
-    color: #fff; font-size: 4cqw; font-weight: bold; letter-spacing: .08em; text-transform: uppercase;
-    text-shadow: 0 0 1.5cqw rgba(0,0,0,.9), 0 0 3cqw rgba(255,43,214,.6);
+    position: absolute; left: 0; right: 0; bottom: calc(7 * var(--ch)); text-align: center;
+    color: #fff; font-size: calc(4 * var(--cw)); font-weight: bold; letter-spacing: .08em; text-transform: uppercase;
+    text-shadow: 0 0 calc(1.5 * var(--cw)) rgba(0,0,0,.9), 0 0 calc(3 * var(--cw)) rgba(255,43,214,.6);
     opacity: 0;
   }
   #splash.show #continue { animation: hintIn .4s ease-out 1s forwards, hintPulse 1.6s ease-in-out 1.4s infinite; }
@@ -260,7 +268,7 @@ const SWAP_EVERY = 70;         // ms between random symbol changes while spinnin
 const SPARKLE = {
   every: 380,              // ms between new sparkles
   startDelay: 600,         // ms after the splash appears
-  size: [3, 6.5],          // min/max size in cqw
+  size: [3, 6.5],          // min/max size, % of stage width
   duration: [0.9, 1.6],    // min/max seconds each sparkle lives
   // where the medal is inside the splash image (fractions of the image size)
   medalX: 0.5, medalY: 0.543, medalR: 0.39  // radius as a fraction of image WIDTH
@@ -349,8 +357,8 @@ function pickEdgeRows(mid) {
     css += `.s-${sym} .tile{background:${bg}}`;
     css += src
       ? `.s-${sym} .sym{background-image:url("${src}")}`
-      : `.s-${sym} .sym{background-color:${PH_COLORS[i % PH_COLORS.length]};border:0.4cqw dashed rgba(0,0,0,.35)}` +
-        `.s-${sym} .sym::after{content:"${sym}";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:bold 7cqw sans-serif;color:#fff}`;
+      : `.s-${sym} .sym{background-color:${PH_COLORS[i % PH_COLORS.length]};border:calc(0.4 * var(--cw)) dashed rgba(0,0,0,.35)}` +
+        `.s-${sym} .sym::after{content:"${sym}";position:absolute;top: 0; right: 0; bottom: 0; left: 0;display:flex;align-items:center;justify-content:center;font:bold calc(7 * var(--cw)) sans-serif;color:#fff}`;
   });
   const tag = document.createElement('style');
   tag.textContent = css;
@@ -447,7 +455,7 @@ function addSparkle() {
   el.className = 'sparkle';
   el.innerHTML = STAR;
   el.style.left = x + 'px'; el.style.top = y + 'px';
-  el.style.setProperty('--s', between(...SPARKLE.size) + 'cqw');
+  el.style.setProperty('--s', 'calc(' + between(...SPARKLE.size) + ' * var(--cw))');
   el.style.setProperty('--d', between(...SPARKLE.duration) + 's');
   el.addEventListener('animationend', () => el.remove());
   sparkleLayer.appendChild(el);
