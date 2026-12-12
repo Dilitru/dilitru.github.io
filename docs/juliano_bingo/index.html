@@ -107,19 +107,31 @@ header p{margin:0 auto;max-width:34ch;opacity:.92;font-size:15px}
 <script>
 {
 const PROMPTS=[
-  "Wearing red",
+  "Is wearing something red",
   "Has a birthday in December",
-  "Brought food/dish to share",
-  "Lives NOT in Laguna or Metro Manila",
-  "Is a ninong or ninang",
+  "Brought a dish to share",
+  "Lives NOT in Manila or Laguna",
+  "Is someone's ninong or ninang",
   "Will sing a Christmas carol with you",
-  "Has completed Simbang Gabi at least once in their life",
+  "Has completed Simbang Gabi at least once",
   "Is a Juliano by marriage",
-  "Has white or greying hair"
+  "Has white or greying hair",
+  "Is wearing glasses",
+  "Has a pet at home",
+  "Is a lolo or lola",
+  "Plays a musical instrument",
+  "Speaks three or more languages",
+  "Has worked or lived abroad",
+  "Has the same birth month as you",
+  "Is wearing a Christmas hat or accessory",
+  "Is under 20 years old"
 ];
-const KEY="julianoBingo2026";
-let state={photos:Array(9).fill(null),finishedAt:null,player:""};
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.photos)&&s.photos.length===9)state=s;}catch(e){}
+const KEY="julianoBingo2026v2";
+// pick 9 random prompts out of all of them, in random order
+function shuffled(){const a=PROMPTS.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,9);}
+let state={photos:{},finishedAt:null,player:"",order:shuffled()};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.photos&&Array.isArray(s.order)&&s.order.length===9)state=s;}catch(e){}
+try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
 
 const grid=document.getElementById("grid"),file=document.getElementById("file");
 const done=document.getElementById("done"),doneTime=document.getElementById("doneTime");
@@ -133,7 +145,8 @@ function hms(ts){const d=new Date(ts);return pad(d.getHours())+":"+pad(d.getMinu
 
 function render(){
   grid.innerHTML="";
-  PROMPTS.forEach((p,i)=>{
+  state.order.forEach(i=>{
+    const p=PROMPTS[i];
     const b=document.createElement("button");
     b.type="button";b.className="sq"+(state.photos[i]?" on":"");b.dataset.i=i;
     b.setAttribute("aria-label",p+(state.photos[i]?" — filled, tap to retake":" — tap to take a selfie"));
@@ -143,7 +156,7 @@ function render(){
     const k=document.createElement("span");k.className="chk";k.textContent="✓";b.appendChild(k);
     grid.appendChild(b);
   });
-  const n=state.photos.filter(Boolean).length;
+  const n=state.order.filter(i=>state.photos[i]).length;
   count.textContent=n+" / 9 filled";
   if(n===9&&!state.finishedAt){state.finishedAt=Date.now();save();}
   if(n===9&&state.finishedAt){doneTime.textContent=hms(state.finishedAt);done.classList.add("show");}
@@ -170,7 +183,7 @@ grid.addEventListener("click",e=>{
 });
 file.addEventListener("change",async()=>{
   const f=file.files&&file.files[0];if(!f||current<0)return;
-  const sq=grid.children[current];if(sq)sq.classList.add("busy");
+  const sq=grid.querySelector('.sq[data-i="'+current+'"]');if(sq)sq.classList.add("busy");
   try{state.photos[current]=await shrink(f);save();}catch(e){}
   render();
 });
@@ -179,7 +192,7 @@ player.addEventListener("input",()=>{state.player=player.value;save();});
 document.getElementById("resetBtn").addEventListener("click",()=>dlg.classList.add("show"));
 document.getElementById("noBtn").addEventListener("click",()=>dlg.classList.remove("show"));
 document.getElementById("yesBtn").addEventListener("click",()=>{
-  state={photos:Array(9).fill(null),finishedAt:null,player:state.player};save();
+  state={photos:{},finishedAt:null,player:state.player,order:shuffled()};save();
   dlg.classList.remove("show");render();
 });
 render();
