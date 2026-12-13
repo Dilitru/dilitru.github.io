@@ -1,0 +1,318 @@
+/* ============================================================
+   Theme: sakura
+   A vermilion torii gate under a night sky. Tapping it sends a
+   rush of cherry petals across the screen while the sky warms
+   into the blush invite background. Falling petals on the pages.
+   Active when <html data-invite-theme="sakura"> (config.theme).
+   ============================================================ */
+:root[data-invite-theme="sakura"] {
+  --ivory: #FBF2F1;
+  --paper: #FFFFFF;
+  --cream: #F7E6E6;
+  --gold: #B8924A;
+  --gold-light: #EBCFD3;
+  --gold-dark: #8E6B2E;
+  --ink: #2B1E2E;
+  --ink-soft: #6B5866;
+  --vermilion: #C23B2E;
+  --sakura: #F2B5C4;
+  --plum: #6E2A47;
+  --night: #0E1230;
+
+  --font-script: "Great Vibes", cursive;
+  --font-display: "Shippori Mincho", "Cormorant Garamond", serif;
+
+  --gold-gradient: linear-gradient(135deg, #D2503C 0%, #C23B2E 55%, #9E2B24 100%);
+}
+
+/* ---------- Outside the column (desktop) ---------- */
+[data-invite-theme="sakura"] body {
+  background-color: #141838;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(242, 181, 196, .16) 1px, transparent 0),
+    radial-gradient(ellipse at 50% 0%, #2A2456 0%, transparent 70%);
+  background-size: 22px 22px, 100% 100%;
+}
+
+[data-invite-theme="sakura"] .column {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(242, 181, 196, .35), transparent 55%),
+    linear-gradient(180deg, #FDF5F3 0%, #FBEDEE 100%);
+}
+@media (min-width: 520px) {
+  [data-invite-theme="sakura"] .column { box-shadow: 0 0 0 1px rgba(184, 146, 74, .4), 0 24px 70px rgba(0, 0, 0, .45); }
+}
+
+/* ============================================================
+   Start screen: night sky and torii gate
+   ============================================================ */
+[data-invite-theme="sakura"] .door { display: none; }
+
+[data-invite-theme="sakura"] .doors {
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 78% 14%, rgba(255, 244, 220, .95) 0 26px, rgba(255, 236, 200, .25) 27px, transparent 70px),
+    linear-gradient(180deg, #0B0F2A 0%, #1A1B48 45%, #3B2A5C 78%, #5B3A63 100%);
+  transition: opacity 1.3s ease;
+}
+
+/* Stars */
+[data-invite-theme="sakura"] .doors::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 18%, #fff, transparent),
+    radial-gradient(1px 1px at 28% 8%, #fff, transparent),
+    radial-gradient(1.4px 1.4px at 44% 22%, #fff, transparent),
+    radial-gradient(1px 1px at 62% 6%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 88% 30%, #fff, transparent),
+    radial-gradient(1px 1px at 8% 38%, #fff, transparent),
+    radial-gradient(1.3px 1.3px at 34% 34%, #fff, transparent),
+    radial-gradient(1px 1px at 58% 40%, #fff, transparent),
+    radial-gradient(1.1px 1.1px at 92% 48%, #fff, transparent),
+    radial-gradient(1px 1px at 20% 52%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 70% 26%, #fff, transparent),
+    radial-gradient(1px 1px at 50% 12%, #fff, transparent);
+  animation: twinkle-sky 4s ease-in-out infinite alternate;
+  transition: opacity 1.4s ease;
+}
+@keyframes twinkle-sky { from { opacity: .55; } to { opacity: 1; } }
+
+/* The sky warming into the invite background (fades in on tap) */
+[data-invite-theme="sakura"] .doors__sky {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(242, 181, 196, .55), transparent 60%),
+    linear-gradient(180deg, #FDF5F3 0%, #FBEDEE 100%);
+  transition: opacity 1.6s ease .5s;
+}
+
+/* Torii gate, standing in the mist at the bottom of the screen */
+[data-invite-theme="sakura"] .doors__torii {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 74%;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, transparent 70%, rgba(91, 58, 99, .7) 88%, rgba(59, 42, 92, .95) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 400'%3E%3Cdefs%3E%3ClinearGradient id='v' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23A82E24'/%3E%3Cstop offset='.5' stop-color='%23D2503C'/%3E%3Cstop offset='1' stop-color='%23A82E24'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4 52 Q150 28 296 52 L290 70 Q150 50 10 70 Z' fill='%23241418'/%3E%3Cpath d='M20 70 Q150 52 280 70 L276 84 Q150 68 24 84 Z' fill='url(%23v)'/%3E%3Crect x='141' y='84' width='18' height='38' fill='url(%23v)'/%3E%3Crect x='132' y='90' width='36' height='22' rx='2' fill='%23241418'/%3E%3Crect x='140' y='94' width='20' height='14' fill='%23B8924A'/%3E%3Crect x='26' y='122' width='248' height='14' fill='url(%23v)'/%3E%3Cpath d='M70 84 L88 84 L94 400 L62 400 Z' fill='url(%23v)'/%3E%3Cpath d='M212 84 L230 84 L238 400 L206 400 Z' fill='url(%23v)'/%3E%3Crect x='58' y='372' width='40' height='28' fill='%23241418'/%3E%3Crect x='202' y='372' width='40' height='28' fill='%23241418'/%3E%3C/svg%3E") center bottom / auto 100% no-repeat;
+  transform-origin: 50% 70%;
+  transition: transform 2.2s cubic-bezier(.5, 0, .3, 1), opacity .9s ease .2s;
+}
+
+/* Gate from an image file (config.decor.gate) instead of the drawn one.
+   A wide gate is shown a little wider than the screen so it feels close,
+   standing on the bottom edge. The seal sits in the opening between the
+   pillars, below the lanterns (tuned for gates whose opening runs from
+   about 47% to 86% of the image height). */
+[data-invite-theme="sakura"] .doors.has-gate-img {
+  --stage: min(100vw, var(--column));
+  --gate-w: calc(var(--stage) * 1.3);
+  --gate-h: calc(var(--gate-w) / var(--gate-ratio, 1.31));
+}
+[data-invite-theme="sakura"] .doors.has-gate-img .doors__torii {
+  left: 50%;
+  right: auto;
+  width: var(--gate-w);
+  height: var(--gate-h);
+  margin-left: calc(var(--gate-w) / -2);
+  background: var(--gate-img) center bottom / 100% auto no-repeat;
+  filter: drop-shadow(0 0 24px rgba(242, 181, 196, .18));
+}
+/* Mist at the foot of the gate */
+[data-invite-theme="sakura"] .doors.has-gate-img::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 14%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(91, 58, 99, .75));
+  transition: opacity 1s ease;
+}
+[data-invite-theme="sakura"] .doors.has-gate-img.is-opening::after { opacity: 0; }
+[data-invite-theme="sakura"] .doors.has-gate-img .doors__seal {
+  top: calc(100% - var(--gate-h) * .33);
+  width: 122px;
+  height: 122px;
+}
+[data-invite-theme="sakura"] .doors.has-gate-img .doors__monogram { font-size: 32px; }
+[data-invite-theme="sakura"] .doors.has-gate-img .doors__prompt { font-size: 9px; }
+
+/* Moon from an image file (config.decor.moon), centred above the gate */
+[data-invite-theme="sakura"] .doors.has-moon {
+  background: linear-gradient(180deg, #0B0F2A 0%, #1A1B48 45%, #3B2A5C 78%, #5B3A63 100%);
+}
+[data-invite-theme="sakura"] .doors.has-moon .doors__moon {
+  display: block;
+  position: absolute;
+  top: 7%;
+  left: 50%;
+  width: 54%;
+  max-width: 260px;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  background: var(--moon-img) center / 104% auto no-repeat; /* hides the thin outline on the art edge */
+  box-shadow: 0 0 60px 10px rgba(255, 240, 205, .28), 0 0 140px 40px rgba(242, 181, 196, .12);
+}
+
+[data-invite-theme="sakura"] .doors__seal {
+  top: 66%;
+  z-index: 3;
+  width: 138px;
+  height: 138px;
+  background: radial-gradient(circle at 50% 35%, #2E2A5E 0%, #1A1B48 60%, #0E1230 100%);
+  border-color: var(--gold);
+  box-shadow: 0 0 0 6px rgba(14, 18, 48, .85), 0 0 0 7px var(--gold), 0 0 40px rgba(242, 181, 196, .35);
+}
+[data-invite-theme="sakura"] .doors__monogram { color: #F6D9A8; font-size: 36px; }
+[data-invite-theme="sakura"] .doors__prompt { color: #F7DDE4; }
+[data-invite-theme="sakura"] .doors__seal::after { border-color: rgba(242, 181, 196, .8); }
+
+/* Tap: sky warms, stars fade, the gate rises toward us as we pass through */
+[data-invite-theme="sakura"] .doors.is-opening::before { opacity: 0; }
+[data-invite-theme="sakura"] .doors.is-opening .doors__sky { opacity: 1; }
+[data-invite-theme="sakura"] .doors.is-opening .doors__torii { transform: scale(1.9); opacity: 0; }
+[data-invite-theme="sakura"] .doors.is-opening .doors__seal {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.8);
+  transition: opacity .7s ease, transform .9s ease;
+}
+[data-invite-theme="sakura"] .doors.is-sliding { opacity: 0; }
+
+/* Petal rush (created by script.js on tap) */
+.rush-petal {
+  position: absolute;
+  left: -40px;
+  width: var(--size, 14px);
+  height: calc(var(--size, 14px) * .8);
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 150% 0 150% 0;
+  background: linear-gradient(135deg, #FFF1F4 0%, #F7C6D2 50%, #EE9DB2 100%);
+  box-shadow: 0 0 4px rgba(255, 255, 255, .5);
+  animation: rush var(--dur, 1.6s) cubic-bezier(.3, .1, .4, 1) var(--wait, 0s) forwards;
+}
+@keyframes rush {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  10%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: translate3d(var(--dx, 500px), var(--dy, 0px), 0) rotate(var(--spin, 360deg)); opacity: 0; }
+}
+
+/* ============================================================
+   Pages
+   ============================================================ */
+[data-invite-theme="sakura"] .screen--hero {
+  background: radial-gradient(ellipse at 50% 0%, rgba(242, 181, 196, .3), transparent 60%);
+}
+
+[data-invite-theme="sakura"] .screen + .screen::before {
+  background: linear-gradient(90deg, transparent, rgba(194, 59, 46, .35), transparent);
+}
+
+[data-invite-theme="sakura"] .portrait {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 6px rgba(242, 181, 196, .25), 0 16px 44px rgba(110, 42, 71, .2);
+}
+
+[data-invite-theme="sakura"] .names__name { color: var(--plum); }
+[data-invite-theme="sakura"] .names__and { color: var(--vermilion); }
+[data-invite-theme="sakura"] .hashtag { color: var(--vermilion); }
+[data-invite-theme="sakura"] .eyebrow { color: var(--vermilion); }
+
+[data-invite-theme="sakura"] .heading,
+[data-invite-theme="sakura"] .card__title,
+[data-invite-theme="sakura"] .event__venue,
+[data-invite-theme="sakura"] .deadline__date,
+[data-invite-theme="sakura"] .date__day {
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+[data-invite-theme="sakura"] .heading { color: var(--ink); }
+[data-invite-theme="sakura"] .date__day { color: var(--vermilion); }
+[data-invite-theme="sakura"] .date__side { border-color: rgba(194, 59, 46, .5); }
+[data-invite-theme="sakura"] .greeting { color: var(--plum); }
+
+/* Divider: a five-petal blossom between two fine lines */
+[data-invite-theme="sakura"] .divider {
+  width: 150px;
+  height: 22px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 22'%3E%3Cpath d='M0 11h56M94 11h56' stroke='%23B8924A' stroke-width='1'/%3E%3Cg transform='translate(75 11)' fill='%23F2B5C4' stroke='%23D97A93' stroke-width='.8'%3E%3Cellipse rx='3.6' ry='6' cy='-5'/%3E%3Cellipse rx='3.6' ry='6' cy='-5' transform='rotate(72)'/%3E%3Cellipse rx='3.6' ry='6' cy='-5' transform='rotate(144)'/%3E%3Cellipse rx='3.6' ry='6' cy='-5' transform='rotate(216)'/%3E%3Cellipse rx='3.6' ry='6' cy='-5' transform='rotate(288)'/%3E%3Ccircle r='2' fill='%23B8924A' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+[data-invite-theme="sakura"] .card,
+[data-invite-theme="sakura"] .event,
+[data-invite-theme="sakura"] .map {
+  background: rgba(255, 255, 255, .85);
+  border-color: var(--gold-light);
+  box-shadow: 0 10px 30px rgba(110, 42, 71, .07);
+}
+[data-invite-theme="sakura"] .card { outline-color: rgba(194, 59, 46, .25); }
+[data-invite-theme="sakura"] .card__label { color: var(--vermilion); }
+
+[data-invite-theme="sakura"] .event__label,
+[data-invite-theme="sakura"] .signoff__names { color: var(--plum); }
+
+[data-invite-theme="sakura"] .seats__number {
+  background: linear-gradient(160deg, #D2503C 0%, #C23B2E 60%, #8E2A22 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+[data-invite-theme="sakura"] .btn--gold {
+  color: #FFF3E3;
+  border: 1px solid var(--gold);
+  box-shadow: 0 0 0 4px rgba(242, 181, 196, .35), 0 12px 26px rgba(158, 43, 36, .3);
+}
+[data-invite-theme="sakura"] .btn--ghost { color: var(--vermilion); border-color: rgba(194, 59, 46, .6); }
+[data-invite-theme="sakura"] .next { color: var(--vermilion); }
+
+/* ============================================================
+   Falling petals (replace the sparkles)
+   ============================================================ */
+[data-invite-theme="sakura"] .sparkle {
+  top: -24px;
+  bottom: auto;
+  height: calc(var(--size, 12px) * .8);
+  animation-name: petal-fall;
+}
+[data-invite-theme="sakura"] .sparkle::before {
+  clip-path: none;
+  border-radius: 150% 0 150% 0;
+  background: linear-gradient(135deg, #FFF1F4 0%, #F7C6D2 50%, #EE9DB2 100%);
+  filter: drop-shadow(0 1px 2px rgba(110, 42, 71, .2));
+  animation: flutter var(--tw, 3s) ease-in-out infinite;
+}
+@keyframes petal-fall {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  8%   { opacity: var(--alpha, .85); }
+  88%  { opacity: var(--alpha, .85); }
+  100% { transform: translate3d(calc(var(--sway, 20px) * 3), calc(100svh + 40px), 0) rotate(300deg); opacity: 0; }
+}
+@keyframes flutter {
+  0%, 100% { transform: rotate(0deg) scaleX(1); }
+  50% { transform: rotate(35deg) scaleX(.55); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-invite-theme="sakura"] .doors::before { animation: none; }
+  .rush-petal { display: none; }
+}

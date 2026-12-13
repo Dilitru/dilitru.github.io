@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wedding Invitations</title>
+  <meta name="description" content="Wedding e-invitation designs: Classic, Water and Sakura.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Great+Vibes&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Homepage: a small gallery that links to each invite design. */
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      color: #3E3528;
+      background-color: #EFE8D8;
+      background-image: radial-gradient(circle at 1px 1px, rgba(140, 109, 44, .16) 1px, transparent 0);
+      background-size: 22px 22px;
+    }
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 56px 20px 64px;
+      text-align: center;
+    }
+    .eyebrow {
+      margin: 0 0 6px;
+      font: 600 11px/1.4 "Montserrat", sans-serif;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: #8C6D2C;
+    }
+    h1 {
+      margin: 0;
+      font: 400 clamp(44px, 11vw, 68px)/1.1 "Great Vibes", cursive;
+      color: #8C6D2C;
+    }
+    .intro { margin: 10px auto 36px; max-width: 34em; font-size: 19px; color: #6F6455; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 22px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+      background: #FFFFFF;
+      border: 1px solid #E6D3A3;
+      padding: 10px 10px 20px;
+      box-shadow: 0 14px 36px rgba(62, 53, 40, .12);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .card:hover, .card:focus-visible { transform: translateY(-4px); box-shadow: 0 20px 44px rgba(62, 53, 40, .18); }
+    .card:focus-visible { outline: 2px solid #C5A253; outline-offset: 3px; }
+    .card img { width: 100%; aspect-ratio: 390 / 640; object-fit: cover; display: block; }
+    .card h2 { margin: 16px 0 2px; font-size: 28px; font-weight: 500; }
+    .card p { margin: 0 14px 14px; font-size: 17px; color: #6F6455; }
+    .open {
+      align-self: center;
+      margin-top: auto;
+      padding: 10px 22px;
+      border: 1.5px solid #C5A253;
+      border-radius: 999px;
+      font: 600 11px/1 "Montserrat", sans-serif;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: #8C6D2C;
+    }
+    footer { margin-top: 40px; font: 500 12px/1.6 "Montserrat", sans-serif; color: #8C7F6C; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <p class="eyebrow">Wedding e-invitations</p>
+    <h1>Choose a design</h1>
+    <p class="intro">Three invitation styles, each with its own opening. They're made for phones, so open them on yours for the full effect.</p>
+
+    <div class="grid">
+      <a class="card" href="classic/">
+        <img src="assets/classic.webp" alt="Classic invite: white and gold double doors" loading="lazy">
+        <h2>Classic</h2>
+        <p>White and gold double doors that swing open, with drifting gold sparkles.</p>
+        <span class="open">Open invite</span>
+      </a>
+      <a class="card" href="water/">
+        <img src="assets/water.webp" alt="Water invite: sea-blue start screen" loading="lazy">
+        <h2>Water</h2>
+        <p>A sea-blue start screen that dives in through a burst of bubbles.</p>
+        <span class="open">Open invite</span>
+      </a>
+      <a class="card" href="sakura/">
+        <img src="assets/sakura.webp" alt="Sakura invite: torii gate under a full moon" loading="lazy">
+        <h2>Sakura</h2>
+        <p>A torii gate under the moon, where cherry petals rush in as night turns to dawn.</p>
+        <span class="open">Open invite</span>
+      </a>
+    </div>
+
+    <footer>Sample invitations for Jolina &amp; Marvin · 2027</footer>
+  </main>
+</body>
+</html>

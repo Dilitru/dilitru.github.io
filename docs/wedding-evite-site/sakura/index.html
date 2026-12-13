@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF8F1">
+  <title>Wedding Invitation</title>
+  <meta name="description" content="">
+  <meta property="og:title" content="">
+  <meta property="og:description" content="">
+  <meta property="og:image" content="images/couple.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Marcellus&family=Montserrat:wght@400;500;600&family=Pinyon+Script&family=Shippori+Mincho:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="themes/water.css">
+  <link rel="stylesheet" href="themes/sakura.css">
+
+  <!-- Client data, then pick the theme before the page paints (?theme=water also works) -->
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      var t = new URLSearchParams(location.search).get("theme") || (window.INVITE_CONFIG || {}).theme || "classic";
+      document.documentElement.setAttribute("data-invite-theme", t);
+    })();
+  </script>
+</head>
+<body class="is-locked">
+
+  <!-- ===== Screen 1: closed doors ===== -->
+  <div class="doors" id="doors" role="button" tabindex="0" aria-label="Press to open the invitation">
+    <div class="door door--left" aria-hidden="true">
+      <div class="door__frame">
+        <div class="door__panel door__panel--top"><span class="door__flourish"></span></div>
+        <div class="door__panel door__panel--bottom"></div>
+      </div>
+      <span class="door__handle"></span>
+    </div>
+    <div class="door door--right" aria-hidden="true">
+      <div class="door__frame">
+        <div class="door__panel door__panel--top"><span class="door__flourish"></span></div>
+        <div class="door__panel door__panel--bottom"></div>
+      </div>
+      <span class="door__handle"></span>
+    </div>
+    <span class="doors__ripple" aria-hidden="true"></span>
+    <span class="doors__moon" aria-hidden="true"></span>
+    <span class="doors__sky" aria-hidden="true"></span>
+    <span class="doors__torii" aria-hidden="true"></span>
+    <div class="doors__seal">
+      <span class="doors__monogram" data-bind="doors.monogram"></span>
+      <span class="doors__prompt" data-bind="doors.prompt"></span>
+    </div>
+  </div>
+
+  <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+
+  <main class="column" id="column">
+
+    <!-- ===== Screen 2: the couple ===== -->
+    <section class="screen screen--hero" id="hero">
+      <div class="screen__inner">
+        <figure class="portrait reveal">
+          <img data-src="couple.photo" data-alt="couple.photoAlt" alt="">
+        </figure>
+        <h1 class="names">
+          <span class="names__name reveal" data-bind="couple.partner1"></span>
+          <span class="names__and reveal" data-bind="couple.joiner"></span>
+          <span class="names__name reveal" data-bind="couple.partner2"></span>
+        </h1>
+        <p class="year reveal" data-bind="couple.year"></p>
+        <p class="hashtag reveal" data-bind="couple.hashtag"></p>
+      </div>
+      <div class="waves" aria-hidden="true"></div>
+      <button class="next" type="button" data-next><span data-bind="nextLabel"></span><i aria-hidden="true"></i></button>
+    </section>
+
+    <!-- ===== Screen 3: the invitation ===== -->
+    <section class="screen" id="invite">
+      <div class="screen__inner">
+        <p class="eyebrow reveal" data-bind="invite.eyebrow"></p>
+        <h2 class="heading reveal" data-bind="invite.heading"></h2>
+        <div class="divider reveal" aria-hidden="true"></div>
+        <p class="greeting reveal" id="greeting" hidden></p>
+        <p class="body-text reveal" data-bind="invite.message"></p>
+
+        <div class="card reveal">
+          <p class="card__label">Reserved seats</p>
+          <p class="seats"><span class="seats__number" id="seatsNumber"></span></p>
+          <p class="body-text" id="seatsLabel"></p>
+          <p class="small-text" data-bind="invite.seatsNote"></p>
+        </div>
+
+        <div class="card reveal">
+          <p class="card__label">Dress code</p>
+          <p class="card__title" data-bind="invite.dressCode"></p>
+          <p class="body-text" data-bind="invite.dressCodeNote"></p>
+          <div class="swatches" id="swatches"></div>
+        </div>
+      </div>
+      <button class="next" type="button" data-next><span data-bind="nextLabel"></span><i aria-hidden="true"></i></button>
+    </section>
+
+    <!-- ===== Screen 4: when and where ===== -->
+    <section class="screen" id="details">
+      <div class="screen__inner">
+        <p class="eyebrow reveal">Save the date</p>
+        <div class="date reveal">
+          <span class="date__side" data-bind="event.weekday"></span>
+          <span class="date__day" data-bind="event.dayNumber"></span>
+          <span class="date__side"><span data-bind="event.monthName"></span> <span data-bind="event.year"></span></span>
+        </div>
+        <div class="divider reveal" aria-hidden="true"></div>
+
+        <div class="schedule" id="schedule"></div>
+
+        <figure class="map reveal">
+          <img data-src="event.mapImage" data-alt="event.mapAlt" alt="">
+        </figure>
+        <a class="btn btn--ghost reveal" data-href="event.mapsUrl" target="_blank" rel="noopener">
+          <span data-bind="event.mapsButton"></span>
+        </a>
+      </div>
+      <button class="next" type="button" data-next><span data-bind="nextLabel"></span><i aria-hidden="true"></i></button>
+    </section>
+
+    <!-- ===== Screen 5: RSVP ===== -->
+    <section class="screen screen--last" id="rsvp">
+      <div class="screen__inner">
+        <p class="eyebrow reveal">RSVP</p>
+        <h2 class="heading reveal" data-bind="rsvp.heading"></h2>
+        <div class="divider reveal" aria-hidden="true"></div>
+        <p class="body-text reveal" data-bind="rsvp.message"></p>
+        <p class="deadline reveal">
+          <span class="small-text" data-bind="rsvp.deadlineLabel"></span>
+          <span class="deadline__date" data-bind="rsvp.deadline"></span>
+        </p>
+        <a class="btn btn--gold reveal" data-href="rsvp.formUrl" target="_blank" rel="noopener">
+          <span data-bind="rsvp.buttonLabel"></span>
+        </a>
+        <p class="signoff reveal">
+          <span class="small-text" data-bind="rsvp.closing"></span>
+          <span class="signoff__names" id="signoffNames"></span>
+        </p>
+        <p class="hashtag reveal" data-bind="couple.hashtag"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

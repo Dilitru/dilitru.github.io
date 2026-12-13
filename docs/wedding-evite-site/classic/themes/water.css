@@ -1,0 +1,321 @@
+/* ============================================================
+   Theme: water
+   Belle Époque elegance by the sea: deep and light blues with
+   gold. A sea-blue start screen that dives in with bubbles.
+   Active when <html data-invite-theme="water"> (config.theme).
+   ============================================================ */
+:root[data-invite-theme="water"] {
+  --ivory: #EEF7FA;
+  --paper: #FFFFFF;
+  --cream: #E1F0F5;
+  --gold: #C9A65A;
+  --gold-light: #E4D3A4;
+  --gold-dark: #9A7A36;
+  --ink: #10304F;
+  --ink-soft: #4A6A82;
+  --sea-deep: #0E2A47;
+  --sea: #1B4D78;
+  --sea-mid: #2B7BA8;
+  --aqua: #7FC8E0;
+  --foam: #EAF6FA;
+
+  --font-script: "Pinyon Script", "Great Vibes", cursive;
+  --font-display: "Marcellus", "Cormorant Garamond", serif;
+
+  --sea-gradient: linear-gradient(135deg, #0E2A47 0%, #1B4D78 55%, #2B7BA8 100%);
+}
+
+/* ---------- Outside the column (desktop) ---------- */
+[data-invite-theme="water"] body {
+  background-color: #0E2A47;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(127, 200, 224, .18) 1px, transparent 0),
+    radial-gradient(ellipse at 50% 0%, #1B4D78 0%, transparent 70%);
+  background-size: 22px 22px, 100% 100%;
+}
+
+[data-invite-theme="water"] .column {
+  background: linear-gradient(180deg, #F3FAFC 0%, #E6F3F8 50%, #DCEEF5 100%);
+}
+/* With a paper texture (config.decor.background) let it fill the page */
+[data-invite-theme="water"] .column.has-paper {
+  background:
+    linear-gradient(rgba(255, 255, 255, .22), rgba(255, 255, 255, .22)),
+    var(--paper-img) center top / 760px auto repeat;
+}
+[data-invite-theme="water"] .column.has-paper .screen--hero {
+  background: radial-gradient(ellipse at 50% 0%, rgba(127, 200, 224, .22), transparent 60%);
+}
+
+@media (min-width: 520px) {
+  [data-invite-theme="water"] .column { box-shadow: 0 0 0 1px rgba(201, 166, 90, .45), 0 24px 70px rgba(0, 0, 0, .45); }
+}
+
+/* ============================================================
+   Start screen: plain sea blue instead of doors.
+   Tapping it "dives": we sink into deeper water while a
+   burst of bubbles rushes up past the screen.
+   ============================================================ */
+[data-invite-theme="water"] .door { display: none; }
+
+[data-invite-theme="water"] .doors {
+  overflow: hidden;
+  background: linear-gradient(180deg, #2B7BA8 0%, #1B4D78 30%, #0E2A47 65%, #071A2E 100%);
+  background-size: 100% 300%;
+  background-position: 50% 0%;
+  transition: background-position 2.2s cubic-bezier(.5, 0, .3, 1), opacity 1.2s ease;
+}
+
+/* Soft light ripples drifting across the surface */
+[data-invite-theme="water"] .doors::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -100% 0;
+  pointer-events: none;
+  opacity: .35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60' fill='none' stroke='%237FC8E0' stroke-width='1' stroke-opacity='.5'%3E%3Cpath d='M0 15c20-10 40 10 60 0s40-10 60 0'/%3E%3Cpath d='M0 45c20-10 40 10 60 0s40-10 60 0' stroke-opacity='.25'/%3E%3C/svg%3E");
+  background-size: 120px 60px;
+  animation: flow 16s linear infinite;
+  transition: transform 2.2s cubic-bezier(.5, 0, .3, 1), opacity 1.6s ease;
+}
+
+/* Sunlight glow from the surface above */
+[data-invite-theme="water"] .doors::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(234, 246, 250, .35), transparent 70%);
+  transition: transform 2.2s cubic-bezier(.5, 0, .3, 1), opacity 1.4s ease;
+}
+
+@keyframes flow {
+  from { background-position: 0 0; }
+  to   { background-position: 120px 180px; }
+}
+
+/* Dive, phase 1: sink into deeper water */
+[data-invite-theme="water"] .doors.is-opening { background-position: 50% 100%; }
+[data-invite-theme="water"] .doors.is-opening::before { transform: translateY(-50%); opacity: .15; }
+[data-invite-theme="water"] .doors.is-opening::after { transform: translateY(-60%); opacity: 0; }
+[data-invite-theme="water"] .doors.is-opening .doors__seal {
+  opacity: 0;
+  transform: translate(-50%, -20%) scale(.7);
+  transition: opacity .9s ease, transform 1.2s cubic-bezier(.5, 0, .3, 1);
+}
+
+/* Dive, phase 2: the water clears and the invite comes forward */
+[data-invite-theme="water"] .doors.is-sliding { opacity: 0; }
+
+/* Bubble burst created by script.js on tap */
+.dive-bubble {
+  position: absolute;
+  bottom: -40px;
+  width: var(--size, 14px);
+  height: var(--size, 14px);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 32% 30%,
+    rgba(255, 255, 255, .95) 0 10%,
+    rgba(255, 255, 255, .2) 24%,
+    rgba(127, 200, 224, .15) 60%,
+    rgba(191, 226, 238, .6) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .75), 0 0 8px rgba(127, 200, 224, .5);
+  animation: burst var(--dur, 1.8s) cubic-bezier(.35, .1, .45, 1) var(--wait, 0s) forwards;
+  z-index: 4;
+}
+
+@keyframes burst {
+  0%   { transform: translate3d(0, 0, 0) scale(.6); opacity: 0; }
+  12%  { opacity: 1; }
+  80%  { opacity: .9; }
+  100% { transform: translate3d(var(--sway, 0px), calc(-100svh - 80px), 0) scale(1); opacity: 0; }
+}
+
+[data-invite-theme="water"] .doors__seal {
+  background: radial-gradient(circle at 50% 35%, #2B7BA8 0%, #1B4D78 45%, #0E2A47 100%);
+  border-color: var(--gold);
+  box-shadow: 0 0 0 6px rgba(14, 42, 71, .85), 0 0 0 7px var(--gold), 0 12px 34px rgba(0, 0, 0, .35);
+}
+[data-invite-theme="water"] .doors__monogram { color: #F1DFA8; }
+[data-invite-theme="water"] .doors__prompt { color: var(--foam); }
+
+/* Two ripple rings instead of the pulse */
+[data-invite-theme="water"] .doors__seal::after,
+[data-invite-theme="water"] .doors__seal::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(127, 200, 224, .85);
+  animation: ripple 3.2s ease-out infinite;
+}
+[data-invite-theme="water"] .doors__seal::before { animation-delay: 1.6s; }
+
+@keyframes ripple {
+  0%   { transform: scale(1); opacity: .9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* Big ripple that spreads when the start screen is tapped */
+[data-invite-theme="water"] .doors__ripple {
+  display: block;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 160px;
+  height: 160px;
+  margin: -80px 0 0 -80px;
+  border-radius: 50%;
+  border: 2px solid rgba(127, 200, 224, .9);
+  box-shadow: 0 0 24px rgba(127, 200, 224, .5), inset 0 0 24px rgba(127, 200, 224, .35);
+  opacity: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+[data-invite-theme="water"] .doors.is-opening .doors__ripple { animation: tap-ripple 1.8s ease-out forwards; }
+
+@keyframes tap-ripple {
+  0%   { transform: scale(.9); opacity: 1; }
+  100% { transform: scale(5); opacity: 0; }
+}
+
+
+/* ============================================================
+   Pages
+   ============================================================ */
+[data-invite-theme="water"] .screen + .screen::before {
+  height: 12px;
+  background: center / 120px 12px repeat-x url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12' fill='none' stroke='%23C9A65A' stroke-width='1' stroke-opacity='.7'%3E%3Cpath d='M0 6c10-6 20 6 30 0s20-6 30 0 20 6 30 0 20-6 30 0'/%3E%3C/svg%3E");
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+}
+
+[data-invite-theme="water"] .screen--hero {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(127, 200, 224, .45), transparent 60%),
+    transparent;
+}
+
+/* Gently moving waves at the foot of the couple screen */
+[data-invite-theme="water"] .waves {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 90px;
+  pointer-events: none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='90' viewBox='0 0 240 90'%3E%3Cpath d='M0 40c30-18 60 18 120 0s90-18 120 0v50H0z' fill='%237FC8E0' fill-opacity='.28'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='90' viewBox='0 0 300 90'%3E%3Cpath d='M0 55c40-16 80 16 150 0s110-16 150 0v35H0z' fill='%232B7BA8' fill-opacity='.18'/%3E%3C/svg%3E");
+  background-size: 240px 90px, 300px 90px;
+  background-repeat: repeat-x;
+  background-position: 0 100%, 0 100%;
+  animation: waves 22s linear infinite;
+}
+
+@keyframes waves {
+  from { background-position: 0 100%, 0 100%; }
+  to   { background-position: 240px 100%, -300px 100%; }
+}
+
+[data-invite-theme="water"] .portrait {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, #FFFFFF, #E6F3F8);
+  box-shadow: 0 0 0 6px rgba(127, 200, 224, .18), 0 16px 44px rgba(14, 42, 71, .22);
+}
+
+[data-invite-theme="water"] .names__name {
+  color: var(--sea);
+  font-size: clamp(58px, 18vw, 80px);
+}
+[data-invite-theme="water"] .names__and { color: var(--gold-dark); }
+[data-invite-theme="water"] .year { color: var(--sea-deep); }
+[data-invite-theme="water"] .hashtag { color: var(--sea-mid); }
+
+[data-invite-theme="water"] .heading {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--sea-deep);
+}
+
+[data-invite-theme="water"] .greeting { color: var(--sea-mid); }
+
+[data-invite-theme="water"] .divider {
+  width: 140px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 14' fill='none'%3E%3Cpath d='M0 7c8-5 16 5 24 0s16-5 24 0M92 7c8-5 16 5 24 0s16-5 24 0' stroke='%23C9A65A' stroke-width='1.1'/%3E%3Cpath d='M70 1c-4 5-6 8-6 10a6 6 0 0 0 12 0c0-2-2-5-6-10z' fill='%232B7BA8' fill-opacity='.25' stroke='%23C9A65A' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+
+/* Under "You're cordially invited": two interlocked wedding rings */
+[data-invite-theme="water"] #invite .divider {
+  width: 160px;
+  height: 26px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 26' fill='none'%3E%3Cpath d='M0 15c8-5 16 5 24 0s16-5 24 0M112 15c8-5 16 5 24 0s16-5 24 0' stroke='%23C9A65A' stroke-width='1.1'/%3E%3Ccircle cx='73' cy='15' r='8.5' stroke='%23C9A65A' stroke-width='1.8'/%3E%3Ccircle cx='87' cy='15' r='8.5' stroke='%23C9A65A' stroke-width='1.8'/%3E%3Cpath d='M78.2 8.3a8.5 8.5 0 0 1 0 13.4' stroke='%23C9A65A' stroke-width='1.8'/%3E%3Cpath d='M87 2.2l2.6 2.6-2.6 2.6-2.6-2.6z' fill='%23EAF6FA' stroke='%232B7BA8' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+[data-invite-theme="water"] .card,
+[data-invite-theme="water"] .event,
+[data-invite-theme="water"] .map {
+  background: rgba(255, 255, 255, .82);
+  border-color: rgba(201, 166, 90, .6);
+  box-shadow: 0 10px 30px rgba(14, 42, 71, .08);
+}
+[data-invite-theme="water"] .card { outline-color: rgba(127, 200, 224, .6); }
+
+[data-invite-theme="water"] .card__title,
+[data-invite-theme="water"] .event__venue { font-family: var(--font-display); font-weight: 400; color: var(--sea-deep); }
+
+[data-invite-theme="water"] .seats__number {
+  background: linear-gradient(160deg, #2B7BA8 0%, #1B4D78 60%, #0E2A47 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+[data-invite-theme="water"] .date__day { font-family: var(--font-display); color: var(--sea); }
+[data-invite-theme="water"] .date__side { color: var(--sea-deep); }
+[data-invite-theme="water"] .event__label,
+[data-invite-theme="water"] .signoff__names { color: var(--sea); }
+[data-invite-theme="water"] .deadline__date { font-family: var(--font-display); font-weight: 400; color: var(--sea-deep); }
+
+[data-invite-theme="water"] .btn--gold {
+  color: #F1DFA8;
+  background: var(--sea-gradient);
+  border: 1px solid var(--gold);
+  box-shadow: 0 0 0 4px rgba(127, 200, 224, .25), 0 12px 26px rgba(14, 42, 71, .35);
+  text-shadow: none;
+}
+[data-invite-theme="water"] .btn--ghost { color: var(--sea); }
+
+[data-invite-theme="water"] .next { color: var(--sea); }
+
+/* ============================================================
+   Bubbles (replace the sparkles)
+   ============================================================ */
+[data-invite-theme="water"] .sparkle::before {
+  clip-path: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%,
+    rgba(255, 255, 255, .95) 0 10%,
+    rgba(255, 255, 255, .2) 24%,
+    rgba(127, 200, 224, .12) 60%,
+    rgba(43, 123, 168, .45) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), 0 0 6px rgba(127, 200, 224, .45);
+  filter: none;
+  animation: wobble var(--tw, 3s) ease-in-out infinite;
+}
+
+@keyframes wobble {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.08, .92); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-invite-theme="water"] .doors::before,
+  [data-invite-theme="water"] .waves,
+  [data-invite-theme="water"] .doors__seal::before,
+  [data-invite-theme="water"] .doors__seal::after { animation: none; }
+  [data-invite-theme="water"] .doors.is-opening .doors__ripple { animation: none; }
+  .dive-bubble { display: none; }
+}
