@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Flip - Game Zone</title>
+<!-- Fonts are bundled in assets/fonts so the TV works offline. -->
+<link rel="stylesheet" href="fonts.css">
+<script>window.FONT_CSS_DONE = true;</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="loading">
+<!-- ============ LOADING SCREEN (hidden by game.js once assets are ready) ============ -->
+<div id="loader" class="loader">
+  <div class="loader-box">
+    <div class="loader-cards"><span class="lc lc1"></span><span class="lc lc2"></span><span class="lc lc3"></span></div>
+    <p class="loader-text">LOADING</p>
+  </div>
+</div>
+
+<div id="stage">
+
+  <!-- ============ FULLSCREEN BUTTON (top-right, clear of the logo) ============ -->
+  <button type="button" id="btn-fullscreen" class="btn-fs" aria-label="Full screen">
+    <svg class="i-fs" id="fs-enter" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+    <svg class="i-fs hidden" id="fs-exit" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
+  </button>
+
+  <!-- ============ BIG LOGO (top) ============ -->
+  <img id="top-logo" class="top-logo" src="assets/gamezone-logo.png" alt="Game Zone">
+
+  <!-- ============ EVERYTHING ELSE: centred in the space below the logo ============ -->
+  <div class="content">
+    <div class="wrap">
+
+      <!-- ============ START SCREEN ============ -->
+      <div id="start-screen" class="start">
+        <!-- Game title (text for now - swap for splash art later if you get it) -->
+        <h1 class="game-title font-display">CARD FLIP</h1>
+
+        <div class="info-box">
+          <p id="info-line-1">Match as many as you can in 15 seconds!</p>
+          <p class="second">The more matches, the better prizes!</p>
+        </div>
+
+        <button type="button" id="btn-start" class="btn-black btn-start">START GAME</button>
+        <button type="button" id="btn-board" class="btn-ghost btn-board hidden">Show Leaderboard</button>
+        <p id="load-error" class="load-error hidden"></p>
+      </div>
+
+      <!-- ============ GAME SCREEN ============ -->
+      <div id="game-screen" class="hidden">
+        <div class="hud">
+          <div class="pill pill-white" id="score-pill">&#11088; 0</div>
+          <div class="hud-right">
+            <div class="pill pill-white" id="time-pill">&#9201; 15.0s</div>
+            <button type="button" id="btn-reset" class="btn-reset hidden" aria-label="Restart - back to start">
+              <svg class="i-line" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="board" class="board"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============ OVERLAYS ============ -->
+<div id="overlay" class="overlay hidden">
+  <div class="overlay-card">
+
+    <div id="ov-name" class="hidden">
+      <p class="label center">PAIRS MATCHED</p>
+      <p class="big-score font-display center" id="name-score">0</p>
+      <p class="top5 center">You made the top 5! Add your name.</p>
+      <label class="name-label" for="player-name">YOUR NAME</label>
+      <input id="player-name" class="name-input" maxlength="20" placeholder="Your name" autocomplete="off">
+      <p id="save-error" class="save-error hidden"></p>
+      <button type="button" id="btn-save" class="btn-red btn-full mt16">SAVE SCORE</button>
+      <button type="button" id="btn-skip" class="btn-skip">Skip</button>
+    </div>
+
+    <div id="ov-won" class="center hidden">
+      <svg class="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      <h2 class="ov-title font-display mt8">PERFECT CLEAR</h2>
+      <p class="label mt12">PAIRS MATCHED</p>
+      <p class="big-score font-display" id="won-score">0</p>
+      <button type="button" class="btn-red btn-full mt20 js-to-start">Back to Start</button>
+    </div>
+
+    <div id="ov-lost" class="center hidden">
+      <h2 class="ov-title font-display">TIME'S UP</h2>
+      <p class="label mt16">PAIRS MATCHED</p>
+      <p class="big-score font-display" id="lost-score">0</p>
+      <button type="button" class="btn-red btn-full mt20 js-to-start">Back to Start</button>
+    </div>
+
+    <div id="ov-board" class="hidden">
+      <div class="board-head">
+        <h2 class="board-title font-display">LEADERBOARD</h2>
+        <button type="button" class="btn-close js-close" aria-label="Close leaderboard">
+          <svg class="i-line i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p class="board-sub">Top 5 scores</p>
+      <p id="board-error" class="save-error hidden"></p>
+      <div id="board-rows" class="board-rows"></div>
+      <button type="button" class="btn-red btn-full mt16 js-close">CLOSE</button>
+    </div>
+
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

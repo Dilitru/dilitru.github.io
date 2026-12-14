@@ -1,0 +1,32 @@
+/* Oswald + Archivo, bundled locally (static weights, latin) so the TV needs no internet.
+   Both fonts are SIL Open Font License. */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 400;
+  src: url(assets/fonts/archivo-400.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 600;
+  src: url(assets/fonts/archivo-600.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 800;
+  src: url(assets/fonts/archivo-800.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Oswald';
+  font-style: normal;
+  font-weight: 500;
+  src: url(assets/fonts/oswald-500.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Oswald';
+  font-style: normal;
+  font-weight: 700;
+  src: url(assets/fonts/oswald-700.woff2) format('woff2');
+}
