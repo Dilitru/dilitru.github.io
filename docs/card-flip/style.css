@@ -1,5 +1,5 @@
 /*
-  NEURO VOLT Memory Match - old-TV-safe styles.
+  FLIP MATCH (Game Zone) - old-TV-safe styles (Chrome 55 floor).
   Rules (from the Jackpot Jam notes): no cqw/cqh, aspect-ratio, inset,
   flex gap, translate:/scale: properties, @property, min()/max().
 
@@ -33,8 +33,13 @@ html, body {
 }
 
 body {
-  background: #1c0505;
-  background: radial-gradient(circle at 50% 18%, #7f1d1d 0%, #5a1212 42%, #1c0505 100%);
+  /* longhands, no "/ size" shorthand, for old TV Chrome */
+  background-color: #1c0205;
+  background-image: url(assets/bg.webp);
+  background-position: center center;
+  background-repeat: no-repeat;
+  -webkit-background-size: cover;
+  background-size: cover;
   font-family: 'Archivo', Roboto, 'Helvetica Neue', Arial, sans-serif;
   color: #fff;
   line-height: 1.5;
@@ -83,9 +88,9 @@ button {
 .top-logo {
   display: block;
   -webkit-flex-shrink: 0; flex-shrink: 0;
-  margin: calc(20 * var(--u)) auto 0;
-  width: calc(280 * var(--u));
-  height: calc(131 * var(--u));     /* 280 / (1200/561) */
+  margin: calc(14 * var(--u)) auto 0;
+  width: calc(220 * var(--u));
+  height: calc(103 * var(--u));     /* 220 / (1200/561) */
 }
 
 /* ---------- Centred area under the logo ---------- */
@@ -106,6 +111,15 @@ button {
 /* ---------- Start screen ---------- */
 .start { text-align: center; }
 
+/* FLIP MATCH logo: 720 x 727 transparent */
+.game-logo {
+  display: block;
+  margin: 0 auto;
+  width: calc(250 * var(--u));
+  height: calc(252 * var(--u));
+  -webkit-filter: drop-shadow(0 calc(8 * var(--u)) calc(14 * var(--u)) rgba(0,0,0,.55));
+  filter: drop-shadow(0 calc(8 * var(--u)) calc(14 * var(--u)) rgba(0,0,0,.55));
+}
 .game-title {
   white-space: nowrap;
   font-size: calc(72 * var(--u));
@@ -117,7 +131,7 @@ button {
 }
 
 .info-box {
-  margin-top: calc(20 * var(--u));
+  margin-top: calc(12 * var(--u));
   width: 100%;
   border-radius: calc(16 * var(--u));
   background: #fffdf5;
@@ -252,39 +266,90 @@ button {
   stroke-linejoin: round;
 }
 
-/* ---------- Board: 4 x 4, cards 74 x 99 (about 3:4), 8 spacing ---------- */
+/* ---------- "MATCH!" space above the cards ---------- */
+/* Wordmark PNG is 900 x 221. */
+.match-zone {
+  position: relative;
+  height: calc(66 * var(--u));
+  margin-top: calc(6 * var(--u));
+}
+.match-logo {
+  position: absolute;
+  left: 50%;
+  top: calc(3 * var(--u));
+  width: calc(244 * var(--u));
+  height: calc(60 * var(--u));
+  margin-left: calc(-122 * var(--u));
+  opacity: 0;
+  visibility: hidden;
+  -webkit-filter: drop-shadow(0 calc(4 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.6));
+  filter: drop-shadow(0 calc(4 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.6));
+}
+.match-logo.show {
+  opacity: 1;
+  visibility: visible;
+  -webkit-animation: match-pop 3s ease-out both;
+  animation: match-pop 3s ease-out both;
+}
+@-webkit-keyframes match-pop {
+  0%   { opacity: 0; -webkit-transform: scale(.3); }
+  8%   { opacity: 1; -webkit-transform: scale(1.15); }
+  14%  { -webkit-transform: scale(.95); }
+  20%  { -webkit-transform: scale(1); }
+  88%  { opacity: 1; -webkit-transform: scale(1); }
+  100% { opacity: 0; -webkit-transform: scale(1.05); }
+}
+@keyframes match-pop {
+  0%   { opacity: 0; transform: scale(.3); }
+  8%   { opacity: 1; transform: scale(1.15); }
+  14%  { transform: scale(.95); }
+  20%  { transform: scale(1); }
+  88%  { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.05); }
+}
+
+/* ---------- Board: 4 x 4, cards 64 x 85 (3:4), 8 spacing ---------- */
 .board {
-  width: calc(320 * var(--u));
-  margin: calc(12 * var(--u)) auto 0;
+  width: calc(280 * var(--u));
+  margin: 0 auto;
   overflow: hidden;           /* contains the floats */
 }
 .card {
   position: relative;
   float: left;
-  width: calc(74 * var(--u));
-  height: calc(99 * var(--u));
+  width: calc(64 * var(--u));
+  height: calc(85 * var(--u));
   margin-right: calc(8 * var(--u));
   margin-top: calc(8 * var(--u));
-  overflow: hidden;
-  border-radius: calc(8 * var(--u));
-  border: calc(2 * var(--u)) solid #fff;
+  border-radius: calc(5 * var(--u));
 }
 .card:nth-child(4n) { margin-right: 0; }
 .card:nth-child(-n+4) { margin-top: 0; }
 .card:active { -webkit-transform: scale(.97); transform: scale(.97); }
 
+/* Card back art: 300 x 400 with rounded, transparent corners */
 .card-back {
-  background-color: #b91c1c;
-  background-image:
-    repeating-linear-gradient(45deg, rgba(255,255,255,.22) 0, rgba(255,255,255,.22) 2px, transparent 2px, transparent 10px),
-    repeating-linear-gradient(-45deg, rgba(255,255,255,.18) 0, rgba(255,255,255,.18) 2px, transparent 2px, transparent 10px);
-  box-shadow: 0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(0,0,0,.45), inset 0 0 0 calc(3 * var(--u)) #991b1b;
+  background-color: transparent;
+  background-image: url(assets/cardback.webp);
+  background-position: 0 0;
+  background-repeat: no-repeat;
+  -webkit-background-size: 100% 100%;
+  background-size: 100% 100%;
+  box-shadow: 0 calc(5 * var(--u)) calc(10 * var(--u)) rgba(0,0,0,.5);
 }
 .card-front {
-  background: #fff;
-  box-shadow: 0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(0,0,0,.45);
+  background: #fffdf8;
+  border: calc(2 * var(--u)) solid #f5c84a;
+  box-shadow: 0 calc(5 * var(--u)) calc(10 * var(--u)) rgba(0,0,0,.5);
+  -webkit-animation: flip-in .22s ease-out;
+  animation: flip-in .22s ease-out;
 }
-.card.matched { opacity: .9; }
+@-webkit-keyframes flip-in { 0% { -webkit-transform: scaleX(0); } 100% { -webkit-transform: scaleX(1); } }
+@keyframes flip-in { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+.card.matched {
+  border-color: #ffd54a;
+  box-shadow: 0 0 calc(10 * var(--u)) rgba(255,213,74,.85), 0 calc(5 * var(--u)) calc(10 * var(--u)) rgba(0,0,0,.5);
+}
 
 .card .corner {
   position: absolute;
@@ -302,7 +367,7 @@ button {
   -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center;
   line-height: 1;
 }
-.card .face { font-size: calc(30 * var(--u)); }
+.card .face { font-size: calc(28 * var(--u)); }
 .card .is-red { color: #dc2626; }
 .card .is-black { color: #171717; }
 .i-heart {
@@ -500,8 +565,8 @@ body.loading .overlay { visibility: hidden; }
   position: fixed;
   top: 0; right: 0; bottom: 0; left: 0;
   z-index: 100;
-  background: #1c0505;
-  background: radial-gradient(circle at 50% 18%, #7f1d1d 0%, #5a1212 42%, #1c0505 100%);
+  background: #1c0205;
+  background: radial-gradient(circle at 50% 30%, #7a0f16 0%, #4a070c 55%, #1c0205 100%);
   display: -webkit-box; display: -webkit-flex; display: flex;
   -webkit-box-align: center; -webkit-align-items: center; align-items: center;
   -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center;
@@ -571,3 +636,42 @@ body.loading .overlay { visibility: hidden; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* ---------- Prize tier reveal (under the number of matches) ---------- */
+.prize {
+  margin-top: calc(14 * var(--u));
+  padding: calc(12 * var(--u)) calc(10 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: #fff6d6;
+  border: calc(2 * var(--u)) solid #f5c84a;
+  text-align: center;
+  opacity: 0;
+}
+.prize.reveal {
+  -webkit-animation: prize-in .5s .45s ease-out both;
+  animation: prize-in .5s .45s ease-out both;
+}
+.prize.tier-premium { background: #fff1b8; border-color: #e0a800; }
+.prize-emoji {
+  font-size: calc(30 * var(--u));
+  line-height: 1.2;
+}
+.prize-text {
+  margin-top: calc(4 * var(--u));
+  font-size: calc(21 * var(--u));
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .02em;
+  color: #b91c1c;
+}
+@-webkit-keyframes prize-in {
+  0%   { opacity: 0; -webkit-transform: scale(.6); }
+  70%  { opacity: 1; -webkit-transform: scale(1.06); }
+  100% { opacity: 1; -webkit-transform: scale(1); }
+}
+@keyframes prize-in {
+  0%   { opacity: 0; transform: scale(.6); }
+  70%  { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.prize-text .pl { display: block; }

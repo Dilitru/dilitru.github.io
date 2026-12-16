@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Card Flip - Game Zone</title>
+<title>Flip Match - Game Zone</title>
 <!-- Fonts are bundled in assets/fonts so the TV works offline. -->
 <link rel="stylesheet" href="fonts.css">
 <script>window.FONT_CSS_DONE = true;</script>
@@ -27,7 +27,7 @@
   </button>
 
   <!-- ============ BIG LOGO (top) ============ -->
-  <img id="top-logo" class="top-logo" src="assets/gamezone-logo.png" alt="Game Zone">
+  <img id="top-logo" class="top-logo" src="assets/gamezone-logo.webp" alt="Game Zone">
 
   <!-- ============ EVERYTHING ELSE: centred in the space below the logo ============ -->
   <div class="content">
@@ -35,13 +35,16 @@
 
       <!-- ============ START SCREEN ============ -->
       <div id="start-screen" class="start">
-        <!-- Game title (text for now - swap for splash art later if you get it) -->
-        <h1 class="game-title font-display">CARD FLIP</h1>
+        <!-- Game title: FLIP MATCH logo (transparent) -->
+        <img class="game-logo" src="assets/logo.webp" alt="Flip Match">
 
+        <!-- ===== GAME MECHANICS TEXT - PLACEHOLDER =====
+             Waiting for JJ's new wording. Replace the two lines below. -->
         <div class="info-box">
           <p id="info-line-1">Match as many as you can in 15 seconds!</p>
           <p class="second">The more matches, the better prizes!</p>
         </div>
+        <!-- ===== END PLACEHOLDER ===== -->
 
         <button type="button" id="btn-start" class="btn-black btn-start">START GAME</button>
         <button type="button" id="btn-board" class="btn-ghost btn-board hidden">Show Leaderboard</button>
@@ -58,6 +61,11 @@
               <svg class="i-line" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
             </button>
           </div>
+        </div>
+
+        <!-- Space above the cards: "MATCH!" wordmark pops in here for 3s -->
+        <div class="match-zone">
+          <img id="match-logo" class="match-logo" src="assets/match.webp" alt="Match!">
         </div>
 
         <div id="board" class="board"></div>
@@ -84,9 +92,10 @@
 
     <div id="ov-won" class="center hidden">
       <svg class="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-      <h2 class="ov-title font-display mt8">PERFECT CLEAR</h2>
+      <h2 class="ov-title font-display mt8">ALL 4 PAIRS!</h2>
       <p class="label mt12">PAIRS MATCHED</p>
       <p class="big-score font-display" id="won-score">0</p>
+      <div id="won-prize" class="prize"><p class="prize-emoji"></p><p class="prize-text font-display"></p></div>
       <button type="button" class="btn-red btn-full mt20 js-to-start">Back to Start</button>
     </div>
 
@@ -94,6 +103,7 @@
       <h2 class="ov-title font-display">TIME'S UP</h2>
       <p class="label mt16">PAIRS MATCHED</p>
       <p class="big-score font-display" id="lost-score">0</p>
+      <div id="lost-prize" class="prize"><p class="prize-emoji"></p><p class="prize-text font-display"></p></div>
       <button type="button" class="btn-red btn-full mt20 js-to-start">Back to Start</button>
     </div>
 

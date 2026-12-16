@@ -1,5 +1,5 @@
 /*
-  CARD FLIP (Game Zone) - old-TV-safe version (no React, no build step).
+  FLIP MATCH (Game Zone) - old-TV-safe version (no React, no build step).
   Written in plain ES5 (var, function, XMLHttpRequest) so it runs on very
   old Android TV Chrome / WebView. Do not add ?. ?? async/await, classes,
   arrow functions etc. unless you've checked the TV supports them.
@@ -15,6 +15,24 @@
   // ----------------------------------------
   // Time limit in seconds.
   var GAME_TIME = 15.0;
+
+  // --- EDIT THIS: game ends straight away when this many pairs are matched.
+  var PAIRS_TO_WIN = 4;
+
+  // --- EDIT THIS: how long the "MATCH!" wordmark stays up (milliseconds).
+  var MATCH_SHOW_MS = 3000;
+
+  // --- EDIT THIS: prize tiers. The first row whose "min" the score reaches
+  // (checking from the top) is used. Text is JJ's wording - keep it exact.
+  var PRIZES = [
+    { min: 4, name: 'PREMIUM',  emoji: '🏆💎🏆' },
+    { min: 2, name: 'MID TIER', emoji: '🎉🎁🎉' },
+    { min: 0, name: 'MINOR',    emoji: '🎁' }
+  ];
+  // Shown as two lines: "CONGRATULATIONS!" / "YOU WON A [x] PRIZE!"
+  function prizeHtml(name) {
+    return '<span class="pl">CONGRATULATIONS!</span> <span class="pl">YOU WON A ' + name + ' PRIZE!</span>';
+  }
 
   // --- EDIT THIS: HIDE LEADERBOARD? ---
   // true  = hide leaderboard (default for client)
@@ -84,7 +102,10 @@
     btnSave: $('btn-save'),
     btnSkip: $('btn-skip'),
     boardError: $('board-error'),
-    boardRows: $('board-rows')
+    boardRows: $('board-rows'),
+    matchLogo: $('match-logo'),
+    wonPrize: $('won-prize'),
+    lostPrize: $('lost-prize')
   };
 
   function show(node) { node.classList.remove('hidden'); }
@@ -107,6 +128,7 @@
   var saving = false;
   var timer = null;
   var flipBackTimer = null;
+  var matchTimer = null;
 
   // ----------------------------------------
   // Small helpers
@@ -347,7 +369,7 @@
         '<span class="face ' + tint + '">' + card.emoji + '</span>';
       node.setAttribute('aria-label', card.emoji + ' card');
     } else {
-      node.innerHTML = '<span class="back-icon">' + HEART_SVG + '</span>';
+      node.innerHTML = '<span class="back-icon"></span>';   // art is the CSS background
       node.setAttribute('aria-label', 'Face-down card');
     }
   }
@@ -400,6 +422,8 @@
     el.nameScore.textContent = String(finalScore);
     el.wonScore.textContent = String(finalScore);
     el.lostScore.textContent = String(finalScore);
+    if (which === 'won') showPrize(el.wonPrize, finalMatched);
+    if (which === 'lost') showPrize(el.lostPrize, finalMatched);
     if (which === 'name') {
       try { el.nameInput.focus(); } catch (e) { /* ignore */ }
     }
@@ -408,6 +432,33 @@
   function setScreen(which) {
     toggle(el.startScreen, which === 'start');
     toggle(el.gameScreen, which === 'game');
+  }
+
+  // "MATCH!" wordmark above the cards, shown for MATCH_SHOW_MS.
+  function flashMatch() {
+    var m = el.matchLogo;
+    if (matchTimer !== null) window.clearTimeout(matchTimer);
+    m.className = 'match-logo';
+    void m.offsetWidth;            // restart the pop animation
+    m.className = 'match-logo show';
+    matchTimer = window.setTimeout(hideMatch, MATCH_SHOW_MS);
+  }
+  function hideMatch() {
+    if (matchTimer !== null) { window.clearTimeout(matchTimer); matchTimer = null; }
+    el.matchLogo.className = 'match-logo';
+  }
+
+  // Prize tier under the number of matches, revealed just after the score.
+  function showPrize(box, pairs) {
+    var tier = PRIZES[PRIZES.length - 1];
+    for (var i = 0; i < PRIZES.length; i++) {
+      if (pairs >= PRIZES[i].min) { tier = PRIZES[i]; break; }
+    }
+    box.className = 'prize tier-' + tier.name.replace(/ /g, '-').toLowerCase();
+    box.children[0].textContent = tier.emoji;
+    box.children[1].innerHTML = prizeHtml(tier.name);
+    void box.offsetWidth;
+    box.className += ' reveal';
   }
 
   // ----------------------------------------
@@ -436,6 +487,7 @@
   function resetBoardState() {
     stopTimer();
     if (flipBackTimer !== null) { window.clearTimeout(flipBackTimer); flipBackTimer = null; }
+    hideMatch();
     cards = createCards();
     picked = [];
     locked = false;
@@ -474,12 +526,13 @@
     // NEW SCORE: pairs matched only, no bonus.
     var total = newScore;
     finalScore = total;
-    finalMatched = 8;
+    finalMatched = matchedCount;
     status = 'won';
+    hideMatch();
     playWin();
     if (HIDE_LEADERBOARD) {
       setOverlay('won');
-      if (qualifies(total, rows)) saveHiddenScore(total, 8);
+      if (qualifies(total, rows)) saveHiddenScore(total, matchedCount);
     } else if (SAVE_SCORES && qualifies(total, rows)) {
       setOverlay('name');
     } else {
@@ -493,6 +546,7 @@
     finalScore = total;
     finalMatched = matchedCount;
     status = 'lost';
+    hideMatch();
     playLose();
     if (HIDE_LEADERBOARD) {
       setOverlay('lost');
@@ -526,7 +580,11 @@
       drawCard(b);
       matchedCount = matchedCount + 1;
       drawHud();
-      if (matchedCount === 8) finishWin(score);
+      if (matchedCount >= PAIRS_TO_WIN || matchedCount === CARDS.length) {
+        finishWin(score);
+      } else {
+        flashMatch();
+      }
       return;
     }
 
